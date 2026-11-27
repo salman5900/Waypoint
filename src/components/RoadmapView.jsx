@@ -16,6 +16,7 @@ import DailyItineraryTimeline from './roadmap/DailyItineraryTimeline';
 import BentoRoadmapWorkspace from './roadmap/bento/BentoRoadmapWorkspace';
 import EmailRoadmapModal from './roadmap/EmailRoadmapModal';
 import RoadmapSkeleton from './roadmap/RoadmapSkeleton';
+import MobileRoadmapView from './mobile/MobileRoadmapView';
 
 export default function RoadmapView({
   tripData,
@@ -28,7 +29,8 @@ export default function RoadmapView({
   currency = 'USD',
   checklist: externalChecklist,
   onToggleChecklistItem: externalToggleChecklistItem,
-  theme = 'light'
+  theme = 'light',
+  onOpenPlanSwitcher
 }) {
   const { user, isAuthenticated, openAuthModal, openSavedTrips } = useAuth();
 
@@ -171,8 +173,8 @@ export default function RoadmapView({
   return (
     <div className={`w-full select-none text-slate-800 dark:text-slate-100 ${
       currentLayout === 'bento' && viewState === 'active'
-        ? 'max-w-[1400px] mx-auto h-full lg:h-[calc(100vh-92px)] max-h-[860px] flex flex-col justify-center px-4 sm:px-6 py-0 overflow-hidden'
-        : 'max-w-[1280px] mx-auto px-6 sm:px-8 py-6 sm:py-10 flex flex-col items-center'
+        ? 'max-w-[1400px] mx-auto min-h-full md:h-full lg:h-[calc(100vh-92px)] md:max-h-[860px] flex flex-col justify-start md:justify-center px-0 md:px-4 sm:px-6 py-0 md:overflow-hidden'
+        : 'max-w-[1280px] mx-auto px-0 md:px-6 sm:px-8 py-0 md:py-6 sm:py-10 flex flex-col items-center justify-start'
     }`}>
       
       {/* ========================================================= */}
@@ -191,13 +193,13 @@ export default function RoadmapView({
       )}
 
       {/* ========================================================= */}
-      {/* 2. EMPTY WORKSPACE / SIGN-IN GATE CARD                    */}
+      {/* 2. EMPTY WORKSPACE / SIGN-IN GATE CARD (DESKTOP ONLY)     */}
       {/* ========================================================= */}
       {viewState === 'empty' && (
-        <div className="w-full min-h-[520px] flex items-center justify-center py-12 px-4 animate-fadeIn max-w-[1280px]">
+        <div className="hidden md:flex w-full min-h-[520px] items-center justify-center py-12 px-4 animate-fadeIn max-w-[1280px]">
           <div className="max-w-xl w-full p-8 sm:p-12 rounded-[32px] text-center flex flex-col items-center space-y-6 bg-white/90 dark:bg-slate-900/80 backdrop-blur-2xl border border-slate-200/90 dark:border-white/10 shadow-2xl shadow-slate-900/5 dark:shadow-black/50">
             {/* Subtle Glowing Compass Icon */}
-            <div className="w-16 h-16 rounded-2xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200/80 dark:border-blue-800/60 flex items-center justify-center text-blue-600 dark:text-blue-400 shadow-sm">
+            <div className="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-white/10 flex items-center justify-center text-slate-800 dark:text-slate-100 shadow-sm">
               <Compass className="w-8 h-8" />
             </div>
 
@@ -220,7 +222,7 @@ export default function RoadmapView({
                   <button
                     type="button"
                     onClick={() => openAuthModal('otp')}
-                    className="w-full sm:flex-1 py-3 px-5 rounded-full text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-blue-600/30"
+                    className="w-full sm:flex-1 py-3 px-5 rounded-full text-xs sm:text-sm font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-slate-100 active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md"
                   >
                     <span>Sign In / Create Account</span>
                     <ArrowRight className="w-4 h-4" />
@@ -239,7 +241,7 @@ export default function RoadmapView({
                   <button
                     type="button"
                     onClick={onPlanTrip}
-                    className="w-full sm:flex-1 py-3 px-5 rounded-full text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-blue-600/30"
+                    className="w-full sm:flex-1 py-3 px-5 rounded-full text-xs sm:text-sm font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-slate-100 active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md"
                   >
                     <span>Go to Planner</span>
                     <ArrowRight className="w-4 h-4" />
@@ -250,7 +252,7 @@ export default function RoadmapView({
                     onClick={openSavedTrips}
                     className="w-full sm:flex-1 py-3 px-5 rounded-full text-xs sm:text-sm font-bold bg-white/90 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-white/10 hover:bg-white dark:hover:bg-slate-800 active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs"
                   >
-                    <Compass className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                    <Compass className="w-4 h-4 text-slate-700 dark:text-slate-300" />
                     <span>Saved Trips</span>
                   </button>
                 </>
@@ -262,7 +264,7 @@ export default function RoadmapView({
               <button
                 type="button"
                 onClick={handleLoadSample}
-                className="text-xs font-semibold text-slate-400 dark:text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                className="text-xs font-semibold text-slate-400 dark:text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Or preview interactive demo cockpit (Tokyo Sample)</span>
@@ -273,123 +275,146 @@ export default function RoadmapView({
       )}
 
       {/* ========================================================= */}
-      {/* 3. ACTIVE TRIP ROADMAP                                    */}
+      {/* 3. MOBILE ROADMAP VIEW (< 768px): Full Niagara Experience  */}
+      {/* ========================================================= */}
+      {viewState !== 'loading' && (
+        <div className="md:hidden w-full">
+          <MobileRoadmapView 
+            itinerary={itinerary || SAMPLE_TOKYO_TRIP}
+            destination={destination !== 'Destination' ? destination : (itinerary?.destination || SAMPLE_TOKYO_TRIP.destination)}
+            selectedFlightIndex={selectedFlightIndex}
+            onSelectFlight={setSelectedFlightIndex}
+            selectedHotelIndex={selectedHotelIndex}
+            onSelectHotel={setSelectedHotelIndex}
+            onPlanTrip={onPlanTrip}
+            currency={currency}
+            checklist={checklist}
+            onToggleChecklistItem={handleToggleChecklist}
+            onOpenPlanSwitcher={onOpenPlanSwitcher}
+          />
+        </div>
+      )}
+
+      {/* ========================================================= */}
+      {/* 4. ACTIVE TRIP ROADMAP (DESKTOP >= 768px)                  */}
       {/* ========================================================= */}
       {viewState === 'active' && itinerary && (
-        currentLayout === 'editorial' ? (
-          /* =================================================== */
-          /* DESIGN 1: CLASSIC EDITORIAL SCROLL VIEW             */
-          /* =================================================== */
-          <div className="w-full space-y-8 animate-fadeIn max-w-[1280px] mx-auto">
-            {/* Section 1: Full-Bleed Destination Photography Editorial Hero Banner */}
-            <RoadmapHeroBanner 
-              itinerary={itinerary} 
-              onPlanTrip={onPlanTrip} 
-              onOpenEmailModal={() => setIsEmailModalOpen(true)}
-              tripId={tripId}
-            />
+        <div className="hidden md:block w-full">
+            {currentLayout === 'editorial' ? (
+              /* =================================================== */
+              /* DESIGN 1: CLASSIC EDITORIAL SCROLL VIEW             */
+              /* =================================================== */
+              <div className="w-full space-y-8 animate-fadeIn max-w-[1280px] mx-auto">
+                {/* Section 1: Full-Bleed Destination Photography Editorial Hero Banner */}
+                <RoadmapHeroBanner 
+                  itinerary={itinerary} 
+                  onPlanTrip={onPlanTrip} 
+                  onOpenEmailModal={() => setIsEmailModalOpen(true)}
+                  tripId={tripId}
+                />
 
-            {/* Section 2: Interactive Live Budget Simulator */}
-            <BudgetAllocationCard 
-              budgetBreakdown={itinerary.budgetBreakdown}
-              selectedFlight={selectedFlight}
-              selectedHotel={selectedHotel}
-              daysCount={daysCount}
-            />
+                {/* Section 2: Interactive Live Budget Simulator */}
+                <BudgetAllocationCard 
+                  budgetBreakdown={itinerary.budgetBreakdown}
+                  selectedFlight={selectedFlight}
+                  selectedHotel={selectedHotel}
+                  daysCount={daysCount}
+                />
 
-            {/* Section 3: Tactile 3D Flip Boarding Passes & Stay Cards */}
-            <ManualBookingGrid 
-              flightOptions={itinerary.flightOptions}
-              hotelRecommendations={itinerary.hotelRecommendations}
-              selectedFlightIndex={selectedFlightIndex}
-              onSelectFlight={setSelectedFlightIndex}
-              selectedHotelIndex={selectedHotelIndex}
-              onSelectHotel={setSelectedHotelIndex}
-              currency={currency}
-              daysCount={daysCount}
-            />
+                {/* Section 3: Tactile 3D Flip Boarding Passes & Stay Cards */}
+                <ManualBookingGrid 
+                  flightOptions={itinerary.flightOptions}
+                  hotelRecommendations={itinerary.hotelRecommendations}
+                  selectedFlightIndex={selectedFlightIndex}
+                  onSelectFlight={setSelectedFlightIndex}
+                  selectedHotelIndex={selectedHotelIndex}
+                  onSelectHotel={setSelectedHotelIndex}
+                  currency={currency}
+                  daysCount={daysCount}
+                />
 
-            {/* Section 4: Asymmetric Split-View Itinerary (65% Timeline / 35% Dining & Checklist) */}
-            <DailyItineraryTimeline 
-              days={itinerary.days}
-              currency={currency}
-              selectedFlight={selectedFlight}
-              selectedHotel={selectedHotel}
-              checklist={checklist}
-              onToggleChecklistItem={handleToggleChecklist}
-            />
+                {/* Section 4: Asymmetric Split-View Itinerary (65% Timeline / 35% Dining & Checklist) */}
+                <DailyItineraryTimeline 
+                  days={itinerary.days}
+                  currency={currency}
+                  selectedFlight={selectedFlight}
+                  selectedHotel={selectedHotel}
+                  checklist={checklist}
+                  onToggleChecklistItem={handleToggleChecklist}
+                />
 
-            {/* Footer Actions & Discreet Testing Trigger */}
-            <div className="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-slate-200/60 dark:border-white/10 text-xs text-slate-400 dark:text-slate-500 max-w-[1280px] mx-auto">
-              <div className="flex items-center gap-2">
-                <Compass className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                <span>
-                  Waypoint Editorial Roadmap • Direct Booking Verification
-                </span>
+                {/* Footer Actions & Discreet Testing Trigger */}
+                <div className="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-slate-200/60 dark:border-white/10 text-xs text-slate-400 dark:text-slate-500 max-w-[1280px] mx-auto">
+                  <div className="flex items-center gap-2">
+                    <Compass className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                    <span>
+                      Waypoint Editorial Roadmap • Direct Booking Verification
+                    </span>
+                  </div>
+
+                  {/* Subtle, Discreet Testing Trigger in Footer */}
+                  <div className="flex items-center gap-2 bg-white/60 dark:bg-slate-800/60 p-1 rounded-full border border-slate-200/60 dark:border-white/10 text-[11px]">
+                    <span className="text-slate-400 dark:text-slate-500 px-2 flex items-center gap-1 font-semibold">
+                      <SlidersHorizontal className="w-3 h-3" />
+                      <span>Preview:</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!itinerary) setItinerary(SAMPLE_TOKYO_TRIP);
+                        setViewState('active');
+                      }}
+                      className={`px-2 py-0.5 rounded-full cursor-pointer transition-colors ${
+                        viewState === 'active' ? 'bg-blue-600 text-white font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                      }`}
+                    >
+                      Active
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewState('loading')}
+                      className={`px-2 py-0.5 rounded-full cursor-pointer transition-colors ${
+                        viewState === 'loading' ? 'bg-blue-600 text-white font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                      }`}
+                    >
+                      Loading
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewState('empty')}
+                      className={`px-2 py-0.5 rounded-full cursor-pointer transition-colors ${
+                        viewState === 'empty' ? 'bg-blue-600 text-white font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                      }`}
+                    >
+                      Empty
+                    </button>
+                  </div>
+                </div>
               </div>
-
-              {/* Subtle, Discreet Testing Trigger in Footer */}
-              <div className="flex items-center gap-2 bg-white/60 dark:bg-slate-800/60 p-1 rounded-full border border-slate-200/60 dark:border-white/10 text-[11px]">
-                <span className="text-slate-400 dark:text-slate-500 px-2 flex items-center gap-1 font-semibold">
-                  <SlidersHorizontal className="w-3 h-3" />
-                  <span>Preview:</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!itinerary) setItinerary(SAMPLE_TOKYO_TRIP);
-                    setViewState('active');
-                  }}
-                  className={`px-2 py-0.5 rounded-full cursor-pointer transition-colors ${
-                    viewState === 'active' ? 'bg-blue-600 text-white font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  Active
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewState('loading')}
-                  className={`px-2 py-0.5 rounded-full cursor-pointer transition-colors ${
-                    viewState === 'loading' ? 'bg-blue-600 text-white font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  Loading
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewState('empty')}
-                  className={`px-2 py-0.5 rounded-full cursor-pointer transition-colors ${
-                    viewState === 'empty' ? 'bg-blue-600 text-white font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  Empty
-                </button>
+            ) : (
+              /* =================================================== */
+              /* DESIGN 2: BENTO GRID INTERACTIVE COCKPIT            */
+              /* Locked 100% to single desktop viewport (No Scroll)  */
+              /* =================================================== */
+              <div className="w-full h-full lg:h-[calc(100vh-120px)] max-h-[820px] flex flex-col justify-start overflow-hidden animate-fadeIn max-w-[1400px] mx-auto">
+                <BentoRoadmapWorkspace 
+                  itinerary={itinerary}
+                  selectedFlightIndex={selectedFlightIndex}
+                  onSelectFlight={setSelectedFlightIndex}
+                  selectedHotelIndex={selectedHotelIndex}
+                  onSelectHotel={setSelectedHotelIndex}
+                  onPlanTrip={onPlanTrip}
+                  checklist={checklist}
+                  onToggleChecklistItem={handleToggleChecklist}
+                  currency={currency}
+                  theme={theme}
+                  onOpenEmailModal={() => setIsEmailModalOpen(true)}
+                  tripId={tripId}
+                />
               </div>
-            </div>
+            )}
           </div>
-        ) : (
-          /* =================================================== */
-          /* DESIGN 2: BENTO GRID INTERACTIVE COCKPIT            */
-          /* Locked 100% to single desktop viewport (No Scroll)  */
-          /* =================================================== */
-          <div className="w-full h-full lg:h-[calc(100vh-120px)] max-h-[820px] flex flex-col justify-start overflow-hidden animate-fadeIn max-w-[1400px] mx-auto">
-            <BentoRoadmapWorkspace 
-              itinerary={itinerary}
-              selectedFlightIndex={selectedFlightIndex}
-              onSelectFlight={setSelectedFlightIndex}
-              selectedHotelIndex={selectedHotelIndex}
-              onSelectHotel={setSelectedHotelIndex}
-              onPlanTrip={onPlanTrip}
-              checklist={checklist}
-              onToggleChecklistItem={handleToggleChecklist}
-              currency={currency}
-              theme={theme}
-              onOpenEmailModal={() => setIsEmailModalOpen(true)}
-              tripId={tripId}
-            />
-          </div>
-        )
-      )}
+        )}
 
       {/* Global Email Roadmap Modal */}
       <EmailRoadmapModal

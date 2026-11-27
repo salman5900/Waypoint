@@ -10,6 +10,8 @@ import SettingsView from './components/SettingsView';
 import TabViews from './components/TabViews';
 import AuthModal from './components/auth/AuthModal';
 import SavedTripsModal from './components/trips/SavedTripsModal';
+import MobileBottomNav from './components/mobile/MobileBottomNav';
+import MobilePlanSwitcherModal from './components/mobile/MobilePlanSwitcherModal';
 import { SAMPLE_TOKYO_TRIP } from './data/sampleTokyoTrip';
 import { generateTrip } from './services/tripApi';
 
@@ -24,6 +26,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('overview');
   const [templateData, setTemplateData] = useState(null);
   const [tripData, setTripData] = useState(null);
+  const [isPlanSwitcherOpen, setIsPlanSwitcherOpen] = useState(false);
   const [isLoadingTrip, setIsLoadingTrip] = useState(false);
   const [pendingTripParams, setPendingTripParams] = useState(null);
   const [generationPhaseIndex, setGenerationPhaseIndex] = useState(0);
@@ -50,6 +53,14 @@ export default function App() {
       localStorage.setItem('waypoint_theme', theme);
     } catch (e) {}
   }, [theme]);
+
+  // Reset scroll to top on tab change so each tab view opens cleanly from top
+  useEffect(() => {
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = 0;
+    }
+    window.scrollTo(0, 0);
+  }, [activeTab]);
 
   // Layout preference persisted in localStorage ('editorial' | 'bento')
   const [roadmapLayout, setRoadmapLayout] = useState(() => {
@@ -190,11 +201,6 @@ export default function App() {
 
   // Listen passively to whichever container scrolls (container or window)
   useEffect(() => {
-    if (!isScrollable) {
-      setIsScrolled(false);
-      return;
-    }
-
     const checkScroll = (e) => {
       const top = e?.target?.scrollTop ?? scrollContainerRef.current?.scrollTop ?? window.scrollY ?? 0;
       setIsScrolled(top > 20);
@@ -212,7 +218,7 @@ export default function App() {
       }
       window.removeEventListener('scroll', checkScroll);
     };
-  }, [isScrollable]);
+  }, []);
 
   return (
     <ConfigProvider
@@ -230,13 +236,13 @@ export default function App() {
       <AuthProvider>
         {/* 
           Scroll & Viewport Rules:
-          - Overview, Roadmap & Settings tabs: Smooth vertical scrolling without visible scrollbar (no-scrollbar)
-          - Planner tab: Strictly height: 100vh; overflow: hidden (zero scrolling, single viewport)
+          - Mobile (< 768px): All views smoothly scroll vertically with no-scrollbar, leaving space for bottom nav.
+          - Desktop (>= 768px): Overview, Editorial Roadmap & Settings scroll; Planner & Bento Cockpit lock to single viewport.
         */}
         <div 
           ref={scrollContainerRef}
-          className={`h-screen w-screen max-h-screen text-slate-800 dark:text-white font-sans antialiased selection:bg-blue-600 selection:text-white flex flex-col relative transition-colors duration-300 ${
-            isScrollable ? 'overflow-y-auto no-scrollbar' : 'overflow-hidden justify-between'
+          className={`h-screen w-screen max-h-screen text-slate-800 dark:text-white font-sans antialiased selection:bg-blue-600 selection:text-white flex flex-col relative transition-colors duration-300 overflow-y-auto no-scrollbar ${
+            isScrollable ? 'md:overflow-y-auto md:no-scrollbar' : 'md:overflow-hidden md:justify-between'
           }`}
         >
           {/* Exact off-white to pure-white canvas with soft sky-blue and cobalt radial glows */}
@@ -244,7 +250,7 @@ export default function App() {
 
           {/* Sticky/Floating Top Header: Completely Transparent (No full-width blurred bar) */}
           <div 
-            className={`w-full z-40 ${isScrollable ? 'sticky top-0' : 'shrink-0'}`}
+            className={`w-full z-40 ${isScrollable ? 'sticky top-0' : 'sticky top-0 md:shrink-0 md:static'}`}
             style={{
               background: 'transparent',
               backdropFilter: 'none',
@@ -261,7 +267,11 @@ export default function App() {
           </div>
 
           {/* Main Content Area */}
-          <main className={`relative z-10 w-full ${isScrollable ? 'flex-1' : 'flex-1 flex flex-col items-center justify-start overflow-hidden px-4 sm:px-6 pt-4 pb-3'}`}>
+          <main className={`relative z-10 w-full ${
+            isScrollable 
+              ? 'flex-1 pb-36 md:pb-0' 
+              : 'flex-1 flex flex-col items-center justify-start pb-36 md:pb-3 px-4 sm:px-6 pt-2 md:pt-4 md:overflow-hidden'
+          }`}>
             {activeTab === 'overview' && (
               <OverviewView 
                 onPlanTrip={handlePlanTrip}
@@ -298,6 +308,7 @@ export default function App() {
                 checklist={checklist}
                 onToggleChecklistItem={handleToggleChecklistItem}
                 theme={theme}
+                onOpenPlanSwitcher={() => setIsPlanSwitcherOpen(true)}
               />
             )}
 
@@ -322,6 +333,25 @@ export default function App() {
               </div>
             )}
           </main>
+
+          {/* Mobile Floating Bottom Navigation */}
+          <MobileBottomNav 
+            activeTab={activeTab} 
+            setActiveTab={setActiveTab} 
+            onOpenPlanSwitcher={() => setIsPlanSwitcherOpen(true)} 
+          />
+
+          {/* Mobile Plan Switcher Modal */}
+          <MobilePlanSwitcherModal 
+            isOpen={isPlanSwitcherOpen}
+            onClose={() => setIsPlanSwitcherOpen(false)}
+            activeTrip={tripData}
+            onSelectTrip={handleSelectSavedTrip}
+            onPlanNewTrip={() => {
+              setActiveTab('planner');
+              setIsPlanSwitcherOpen(false);
+            }}
+          />
 
           {/* Global Authentication Modal */}
           <AuthModal />

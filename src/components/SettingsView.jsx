@@ -13,7 +13,8 @@ import {
   ShieldCheck,
   ArrowRight,
   Sun,
-  Moon
+  Moon,
+  Compass
 } from 'lucide-react';
 import { message } from 'antd';
 

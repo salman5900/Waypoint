@@ -137,45 +137,37 @@ export default function OverviewView({ onPlanTrip, onUseTemplate, setActiveTab }
 
             {/* Dual CTAs with Tactile Elevation & Press States */}
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
-              <Button
-                type="primary"
-                size="large"
-                shape="round"
+              <button
+                type="button"
                 onClick={onPlanTrip}
-                icon={<ArrowRightOutlined />}
-                iconPosition="end"
-                className="hero-btn-primary cursor-pointer flex items-center justify-center font-semibold"
+                className="h-12 px-7 rounded-full cursor-pointer flex items-center justify-center gap-2 font-bold text-sm text-white hover:opacity-95 shadow-lg active:scale-95 transition-all"
                 style={{
                   background: 'linear-gradient(135deg, #2563eb 0%, #0284c7 100%)',
-                  border: 'none',
-                  height: '48px',
-                  paddingInline: '28px',
-                  fontSize: '15px',
-                  fontWeight: 600,
                   boxShadow: '0 10px 25px -4px rgba(37, 99, 235, 0.35)',
+                  border: 'none',
                 }}
               >
-                Plan Trip
-              </Button>
+                <span>Plan Trip</span>
+                <ArrowRightOutlined className="text-xs" />
+              </button>
 
-              <Button
-                size="large"
-                shape="round"
+              <button
+                type="button"
                 onClick={() => {
                   const el = document.getElementById('features');
                   el?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="hero-btn-secondary cursor-pointer flex items-center justify-center font-semibold h-12 px-6 text-sm bg-white/75 dark:bg-slate-900/80 backdrop-blur-md border border-blue-200/90 dark:border-white/15 text-slate-700 dark:text-slate-100 hover:text-blue-600 dark:hover:text-blue-400 shadow-sm dark:shadow-black/30 transition-all"
+                className="h-12 px-6 rounded-full cursor-pointer flex items-center justify-center font-bold text-sm bg-white/75 dark:bg-white/10 hover:bg-white/90 dark:hover:bg-white/20 backdrop-blur-xl border border-white/80 dark:border-white/25 text-slate-800 dark:text-white shadow-xs dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.25)] transition-all active:scale-95"
               >
                 Explore Features
-              </Button>
+              </button>
 
               {isAuthenticated && (
                 <Button
                   size="large"
                   shape="round"
                   onClick={openSavedTrips}
-                  className="hero-btn-secondary cursor-pointer flex items-center justify-center font-semibold h-12 px-5 text-sm bg-blue-50/80 dark:bg-blue-950/50 backdrop-blur-md border border-blue-200/90 dark:border-blue-800/60 text-blue-700 dark:text-blue-300 hover:text-blue-800 dark:hover:text-blue-200 shadow-sm transition-all"
+                  className="hero-btn-secondary cursor-pointer flex items-center justify-center font-semibold h-12 px-5 text-sm bg-white/50 dark:bg-slate-800/50 backdrop-blur-md border border-white/80 dark:border-white/15 text-slate-800 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white shadow-sm transition-all"
                 >
                   <CompassOutlined />
                   <span>Saved Trips</span>

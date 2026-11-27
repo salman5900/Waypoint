@@ -1,6 +1,7 @@
 import React, { useState, useRef, useLayoutEffect, useEffect } from 'react';
 import { User, Compass, LogOut, ChevronDown } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import MobileTopBar from './mobile/MobileTopBar';
 
 export default function Navbar({ activeTab, setActiveTab, isScrolled = false }) {
   const { user, isAuthenticated, openAuthModal, openSavedTrips, logout, isAnyModalOpen } = useAuth();
@@ -83,18 +84,27 @@ export default function Navbar({ activeTab, setActiveTab, isScrolled = false }) 
   }, []);
 
   return (
-    <header 
-      className={`w-full relative z-40 transition-opacity duration-300 ${
-        isAnyModalOpen ? 'opacity-0 pointer-events-none' : 'opacity-100 pointer-events-auto'
-      }`}
-      style={{
-        background: 'transparent',
-        backdropFilter: 'none',
-        WebkitBackdropFilter: 'none',
-        border: 'none',
-        boxShadow: 'none',
-      }}
-    >
+    <>
+      {/* Mobile Top Bar (< 768px): Instagram-style layout with centered title & right settings */}
+      <MobileTopBar 
+        activeTab={activeTab} 
+        setActiveTab={setActiveTab} 
+        isScrolled={isScrolled} 
+      />
+
+      {/* Desktop Navigation Header (>= 768px) */}
+      <header 
+        className={`hidden md:block w-full relative z-40 transition-opacity duration-300 ${
+          isAnyModalOpen ? 'opacity-0 pointer-events-none' : 'opacity-100 pointer-events-auto'
+        }`}
+        style={{
+          background: 'transparent',
+          backdropFilter: 'none',
+          WebkitBackdropFilter: 'none',
+          border: 'none',
+          boxShadow: 'none',
+        }}
+      >
       <div 
         className="w-full max-w-[1280px] mx-auto flex items-center justify-between gap-4"
         style={{ padding: '24px 32px' }}
@@ -224,5 +234,6 @@ export default function Navbar({ activeTab, setActiveTab, isScrolled = false }) 
         </div>
       </div>
     </header>
+    </>
   );
 }

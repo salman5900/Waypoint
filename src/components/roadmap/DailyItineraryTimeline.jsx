@@ -143,8 +143,9 @@ export default function DailyItineraryTimeline({
   };
 
   // Active days to display
-  const activeDayPlan = days.find((d) => d.day === selectedDay) || days[0];
-  const displayedDays = selectedDay === 'all' ? days : (activeDayPlan ? [activeDayPlan] : []);
+  const daysList = Array.isArray(days) ? days : [];
+  const activeDayPlan = daysList.find((d) => d.day === selectedDay) || daysList[0];
+  const displayedDays = selectedDay === 'all' ? daysList : (activeDayPlan ? [activeDayPlan] : []);
 
   // Checklist completion stats
   const completedCount = checklist.filter((c) => c.checked).length;
@@ -177,7 +178,7 @@ export default function DailyItineraryTimeline({
             All Days
           </button>
 
-          {days.map((d) => (
+          {daysList.map((d) => (
             <button
               key={d.day}
               type="button"

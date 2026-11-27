@@ -80,7 +80,12 @@ export default function BentoRoadmapWorkspace({
     return `${sym}${Number(Math.round(val)).toLocaleString()}`;
   };
 
-  const daysCount = itinerary?.days?.length || 4;
+  const daysList = Array.isArray(itinerary?.days)
+    ? itinerary.days
+    : (typeof itinerary?.days === 'number'
+        ? Array.from({ length: itinerary.days }, (_, i) => ({ day: i + 1, theme: `Day ${i + 1}`, activities: [], restaurantPicks: [] }))
+        : []);
+  const daysCount = daysList.length || 4;
   const nightsCount = Math.max(1, daysCount - 1);
   const selectedFlight = itinerary?.flightOptions?.[selectedFlightIndex];
   const selectedHotel = itinerary?.hotelRecommendations?.[selectedHotelIndex];
@@ -116,7 +121,7 @@ export default function BentoRoadmapWorkspace({
   };
 
   // Active day details
-  const activeDayPlan = itinerary?.days?.find((d) => d.day === selectedDay) || itinerary?.days?.[0];
+  const activeDayPlan = daysList.find((d) => d.day === selectedDay) || daysList[0];
   const dayActivities = activeDayPlan?.activities || [];
   const currentActivity = dayActivities[activeActivityIndex] || dayActivities[0];
 
@@ -396,7 +401,7 @@ export default function BentoRoadmapWorkspace({
 
             {/* Quick Day Filter Pill Strip Inside Hero */}
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              {itinerary?.days?.map((d) => (
+              {daysList.map((d) => (
                 <button
                   key={d.day}
                   type="button"
@@ -854,7 +859,7 @@ export default function BentoRoadmapWorkspace({
 
           {/* Footer Link */}
           <div className="relative z-10 pt-2 border-t border-slate-100 dark:border-white/10 flex items-center justify-between text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
-            <span>Explore All {itinerary?.days?.reduce((acc, d) => acc + (d.restaurantPicks?.length || 0), 0) || 8} Dining Spots</span>
+            <span>Explore All {daysList.reduce((acc, d) => acc + (d.restaurantPicks?.length || 0), 0) || 8} Dining Spots</span>
             <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
           </div>
         </div>
@@ -1110,7 +1115,7 @@ export default function BentoRoadmapWorkspace({
         badge="Culinary Guide"
       >
         <div className="space-y-6">
-          {itinerary?.days?.map((d) => (
+          {daysList.map((d) => (
             <div key={d.day} className="space-y-3">
               <h4 className="text-xs font-black uppercase tracking-widest text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 px-3 py-1 rounded-full inline-block border border-emerald-200/80 dark:border-emerald-800/60">
                 Day {d.day} • {d.theme}

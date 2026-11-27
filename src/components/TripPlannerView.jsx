@@ -240,7 +240,7 @@ export default function TripPlannerView({
   };
 
   return (
-    <div className="w-full h-full max-w-[1400px] mx-auto px-4 sm:px-6 flex flex-col items-center justify-center select-none py-2">
+    <div className="w-full min-h-full max-w-[1400px] mx-auto px-4 sm:px-6 flex flex-col items-center justify-start lg:justify-center select-none pt-4 sm:pt-6 pb-4 md:py-2">
       {/* High-Craft In-Flow Error Alert (Cleanly below navbar, inside page flow, zero overlap) */}
       {plannerError && (
         <div 
@@ -291,24 +291,24 @@ export default function TripPlannerView({
           {/* LEFT COLUMN: Editorial Headline & Minimal Live Telemetry Strip */}
           <div className="space-y-6">
             <div>
-              <h2 className="text-4xl sm:text-5xl lg:text-[3.25rem] font-black text-slate-900 dark:text-slate-50 tracking-[-0.035em] leading-[1.06]">
+              <h2 className="text-3xl sm:text-5xl lg:text-[3.25rem] font-black text-slate-900 dark:text-slate-50 tracking-[-0.035em] leading-[1.08]">
                 Where are we heading next?
               </h2>
-              <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 font-normal mt-2.5 max-w-md leading-relaxed">
+              <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 font-normal mt-2 max-w-md leading-relaxed">
                 Bespoke day-by-day travel blueprint curated with flights, stays, dining, and activity routing.
               </p>
             </div>
 
             {/* Sleek Borderless Translucent Glass Strip (Live Telemetry) */}
             <div 
-              className="p-4 sm:p-5 rounded-2xl transition-all duration-300 bg-white/55 dark:bg-slate-900/80 backdrop-blur-xl border border-white/75 dark:border-white/15 shadow-lg shadow-slate-900/5 dark:shadow-black/40"
+              className="p-4 sm:p-5 rounded-2xl transition-all duration-300 bg-white/70 dark:bg-white/[0.07] backdrop-blur-xl border border-white/80 dark:border-white/20 shadow-lg shadow-slate-900/5 dark:shadow-black/40"
             >
               <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/50 dark:border-white/10 text-xs">
                 <div className="flex items-center gap-1.5 font-bold text-slate-700 dark:text-slate-200">
-                  <CompassOutlined className="text-blue-600 dark:text-blue-400 text-sm" />
+                  <CompassOutlined className="text-slate-600 dark:text-slate-200 text-sm" />
                   <span>Telemetry Strip</span>
                 </div>
-                <span className="text-[10px] font-bold tracking-wider px-2 py-0.5 rounded-full bg-blue-100/70 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 uppercase">
+                <span className="text-[10px] font-bold tracking-wider px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/20 uppercase">
                   Live
                 </span>
               </div>
@@ -345,7 +345,7 @@ export default function TripPlannerView({
                   <span className="text-[10px] uppercase tracking-wider font-semibold text-slate-400 dark:text-slate-500 block">
                     Style
                   </span>
-                  <span className="font-semibold text-blue-600 dark:text-blue-400 block mt-0.5 truncate">
+                  <span className="font-semibold text-slate-900 dark:text-white block mt-0.5 truncate">
                     {liveParams.travelStyle || 'Relaxed & Scenic'}
                   </span>
                 </div>
@@ -376,7 +376,7 @@ export default function TripPlannerView({
               <button
                 type="button"
                 onClick={onBackToOverview}
-                className="text-xs font-semibold text-slate-400 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors flex items-center gap-1 cursor-pointer"
+                className="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors flex items-center gap-1 cursor-pointer"
               >
                 <span>← Return to Overview</span>
               </button>
@@ -406,7 +406,7 @@ export default function TripPlannerView({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {/* Origin */}
                 <Form.Item
-                  label={<span className="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Departing From (Origin)</span>}
+                  label={<span className="text-[11px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">Departing From (Origin)</span>}
                   name="origin"
                   rules={[{ required: true, message: 'Please specify departure city/airport' }]}
                   className="mb-0"
@@ -420,16 +420,16 @@ export default function TripPlannerView({
                   >
                     <Input
                       size="large"
-                      prefix={<SendOutlined className="text-blue-600 dark:text-blue-400 mr-1.5 rotate-[-45deg]" />}
+                      prefix={<SendOutlined className="text-slate-600 dark:text-slate-200 mr-1.5 rotate-[-45deg]" />}
                       placeholder="e.g. Kochi (COK)"
-                      className="studio-input h-11 font-medium bg-slate-100/85 dark:bg-slate-900/80 border border-slate-200/60 dark:border-white/15 rounded-[14px] text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500"
+                      className="studio-input h-11 font-medium bg-slate-100/85 dark:bg-white/[0.08] border border-slate-200/60 dark:border-white/20 rounded-[14px] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-white/40"
                     />
                   </AutoComplete>
                 </Form.Item>
 
                 {/* Destination */}
                 <Form.Item
-                  label={<span className="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Destination</span>}
+                  label={<span className="text-[11px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">Destination</span>}
                   name="destination"
                   rules={[{ required: true, message: 'Please select destination' }]}
                   className="mb-0"
@@ -443,19 +443,19 @@ export default function TripPlannerView({
                   >
                     <Input
                       size="large"
-                      prefix={<EnvironmentOutlined className="text-blue-600 dark:text-blue-400 mr-1.5" />}
+                      prefix={<EnvironmentOutlined className="text-slate-600 dark:text-slate-200 mr-1.5" />}
                       placeholder="e.g. Tokyo, Japan"
-                      className="studio-input h-11 font-medium bg-slate-100/85 dark:bg-slate-900/80 border border-slate-200/60 dark:border-white/15 rounded-[14px] text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500"
+                      className="studio-input h-11 font-medium bg-slate-100/85 dark:bg-white/[0.08] border border-slate-200/60 dark:border-white/20 rounded-[14px] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-white/40"
                     />
                   </AutoComplete>
                 </Form.Item>
               </div>
 
-              {/* Row 2: Days | Members | Budget + Currency (3 columns compact) */}
-              <div className="grid grid-cols-3 gap-3">
+              {/* Row 2: Days | Members | Budget + Currency (Responsive: 2-col on mobile, 3-col on desktop) */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {/* Days */}
                 <Form.Item
-                  label={<span className="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Days</span>}
+                  label={<span className="text-[11px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">Days</span>}
                   name="days"
                   className="mb-0"
                 >
@@ -464,14 +464,14 @@ export default function TripPlannerView({
                     max={30}
                     size="large"
                     placeholder="4"
-                    prefix={<CalendarOutlined className="text-slate-400 mr-1 text-xs" />}
-                    className="studio-input w-full h-11 flex items-center font-medium bg-slate-100/85 dark:bg-slate-900/80 border border-slate-200/60 dark:border-white/15 rounded-[14px] text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500"
+                    prefix={<CalendarOutlined className="text-slate-500 dark:text-slate-300 mr-1 text-xs" />}
+                    className="studio-input w-full h-11 flex items-center font-medium bg-slate-100/85 dark:bg-white/[0.08] border border-slate-200/60 dark:border-white/20 rounded-[14px] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-white/40"
                   />
                 </Form.Item>
 
                 {/* Members */}
                 <Form.Item
-                  label={<span className="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Travelers</span>}
+                  label={<span className="text-[11px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">Travelers</span>}
                   name="members"
                   className="mb-0"
                 >
@@ -480,26 +480,26 @@ export default function TripPlannerView({
                     max={20}
                     size="large"
                     placeholder="2"
-                    prefix={<TeamOutlined className="text-slate-400 mr-1 text-xs" />}
-                    className="studio-input w-full h-11 flex items-center font-medium bg-slate-100/85 dark:bg-slate-900/80 border border-slate-200/60 dark:border-white/15 rounded-[14px] text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500"
+                    prefix={<TeamOutlined className="text-slate-500 dark:text-slate-300 mr-1 text-xs" />}
+                    className="studio-input w-full h-11 flex items-center font-medium bg-slate-100/85 dark:bg-white/[0.08] border border-slate-200/60 dark:border-white/20 rounded-[14px] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-white/40"
                   />
                 </Form.Item>
 
                 {/* Budget + Currency Selector */}
                 <Form.Item
-                  label={<span className="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Est. Budget</span>}
+                  label={<span className="text-[11px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">Est. Budget</span>}
                   name="budget"
-                  className="mb-0"
+                  className="mb-0 col-span-2 sm:col-span-1"
                 >
                   <div 
-                    className="flex items-center h-11 px-2 rounded-[14px] bg-slate-100/85 dark:bg-slate-900/80 border border-slate-200/60 dark:border-white/15"
+                    className="flex items-center h-11 px-2 rounded-[14px] bg-slate-100/85 dark:bg-white/[0.08] border border-slate-200/60 dark:border-white/20"
                   >
                     <Select
                       value={currency}
                       onChange={setCurrency}
                       options={CURRENCIES}
                       variant="borderless"
-                      className="w-20 font-bold text-blue-600 dark:text-blue-400 text-xs"
+                      className="w-20 font-bold text-slate-800 dark:text-white text-xs"
                       popupMatchSelectWidth={false}
                     />
                     <InputNumber
@@ -508,7 +508,7 @@ export default function TripPlannerView({
                       size="middle"
                       variant="borderless"
                       placeholder="1500"
-                      className="w-full font-semibold text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500"
+                      className="w-full font-semibold text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-white/40"
                     />
                   </div>
                 </Form.Item>
@@ -517,7 +517,7 @@ export default function TripPlannerView({
               {/* Row 3: Travel Style (<Select>) + Notes (<Input>) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Form.Item
-                  label={<span className="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Travel Style</span>}
+                  label={<span className="text-[11px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">Travel Style</span>}
                   name="travelStyle"
                   className="mb-0"
                 >
@@ -529,23 +529,23 @@ export default function TripPlannerView({
                 </Form.Item>
 
                 <Form.Item
-                  label={<span className="text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Notes & Wishlist</span>}
+                  label={<span className="text-[11px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">Notes & Wishlist</span>}
                   name="extraNotes"
                   className="mb-0"
                 >
                   <Input
                     size="large"
                     placeholder="e.g. Scenic trains, ramen, shrine gardens..."
-                    className="studio-input h-11 font-normal text-xs bg-slate-100/85 dark:bg-slate-900/80 border border-slate-200/60 dark:border-white/15 rounded-[14px] text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500"
+                    className="studio-input h-11 font-normal text-xs bg-slate-100/85 dark:bg-white/[0.08] border border-slate-200/60 dark:border-white/20 rounded-[14px] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-white/40"
                   />
                 </Form.Item>
               </div>
 
-              {/* Unauthenticated Guest Sign-In Gate Callout */}
+              {/* Unauthenticated Guest Sign-In Gate Callout (Frosted Glass - Zero Tacky Blue) */}
               {!isAuthenticated && (
-                <div className="p-3.5 rounded-2xl bg-white/70 dark:bg-slate-900/75 backdrop-blur-xl border border-blue-200/80 dark:border-blue-500/30 shadow-xs flex items-center justify-between gap-3 text-xs animate-fadeIn">
+                <div className="p-3.5 rounded-2xl bg-white/70 dark:bg-slate-900/75 backdrop-blur-xl border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center justify-between gap-3 text-xs animate-fadeIn">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
+                    <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-700 dark:text-slate-300 shrink-0">
                       <ShieldCheck className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
@@ -565,25 +565,18 @@ export default function TripPlannerView({
 
               {/* Submit CTA Button */}
               <div className="pt-2">
-                <Button
-                  type="primary"
-                  htmlType="submit"
-                  size="large"
-                  block
-                  icon={<ArrowRightOutlined />}
-                  iconPosition="end"
-                  className="cursor-pointer hover:opacity-95 active:scale-[0.99] transition-all flex items-center justify-center font-bold"
+                <button
+                  type="submit"
+                  className="w-full h-12 rounded-[14px] cursor-pointer hover:opacity-95 active:scale-[0.99] transition-all flex items-center justify-center gap-2 font-bold text-sm text-white shadow-lg"
                   style={{
                     background: 'linear-gradient(135deg, #2563eb 0%, #0284c7 100%)',
                     border: 'none',
-                    height: '48px',
-                    borderRadius: '14px',
-                    fontSize: '15px',
                     boxShadow: '0 8px 24px -4px rgba(37, 99, 235, 0.35)',
                   }}
                 >
-                  Generate Bespoke Roadmap →
-                </Button>
+                  <span>Generate Bespoke Roadmap</span>
+                  <ArrowRightOutlined className="text-xs" />
+                </button>
               </div>
             </Form>
           </div>
