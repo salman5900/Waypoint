@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Form, Input, InputNumber, Select, AutoComplete, Button, message } from 'antd';
 import { 
   EnvironmentOutlined, 
@@ -135,6 +135,25 @@ export default function TripPlannerView({
     travelStyle: templateData?.travelStyle || 'Relaxed & Scenic',
     extraNotes: templateData?.notes || '',
   });
+
+  // Popover state for lightweight floating suggestions (no form covering)
+  const [showOriginPopover, setShowOriginPopover] = useState(false);
+  const [showDestPopover, setShowDestPopover] = useState(false);
+  const originWrapperRef = useRef(null);
+  const destWrapperRef = useRef(null);
+
+  useEffect(() => {
+    const handleOutsideClick = (e) => {
+      if (originWrapperRef.current && !originWrapperRef.current.contains(e.target)) {
+        setShowOriginPopover(false);
+      }
+      if (destWrapperRef.current && !destWrapperRef.current.contains(e.target)) {
+        setShowDestPopover(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, []);
 
   useEffect(() => {
     if (templateData) {
@@ -405,50 +424,114 @@ export default function TripPlannerView({
               {/* Row 1: Origin (Departing From) & Destination */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {/* Origin */}
-                <Form.Item
-                  label={<span className="text-[11px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">Departing From (Origin)</span>}
-                  name="origin"
-                  rules={[{ required: true, message: 'Please specify departure city/airport' }]}
-                  className="mb-0"
-                >
-                  <AutoComplete
-                    options={ORIGINS}
-                    filterOption={(inputValue, option) =>
-                      option?.value?.toUpperCase().indexOf(inputValue.toUpperCase()) !== -1
-                    }
-                    className="studio-input w-full"
-                  >
-                    <Input
-                      size="large"
-                      prefix={<SendOutlined className="text-slate-600 dark:text-slate-200 mr-1.5 rotate-[-45deg]" />}
+                <div className="relative" ref={originWrapperRef}>
+                  <label className="text-[11px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider block mb-1.5">
+                    Departing From (Origin)
+                  </label>
+                  <div className="relative flex items-center h-11 px-3.5 rounded-2xl bg-white/75 dark:bg-white/[0.08] backdrop-blur-xl border border-white/80 dark:border-white/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.9),0_2px_8px_rgba(15,23,42,0.04)] focus-within:ring-2 focus-within:ring-blue-500/30 focus-within:border-blue-500/50 transition-all">
+                    <SendOutlined className="text-slate-600 dark:text-slate-300 mr-2 rotate-[-45deg] shrink-0 text-xs" />
+                    <input
+                      type="text"
+                      value={liveParams.origin || ''}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setLiveParams(prev => ({ ...prev, origin: val }));
+                        form.setFieldsValue({ origin: val });
+                        setShowOriginPopover(true);
+                      }}
+                      onFocus={() => setShowOriginPopover(true)}
                       placeholder="e.g. Kochi (COK)"
-                      className="studio-input h-11 font-medium bg-slate-100/85 dark:bg-white/[0.08] border border-slate-200/60 dark:border-white/20 rounded-[14px] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-white/40"
+                      className="w-full bg-transparent border-none outline-none text-xs sm:text-sm font-semibold text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-white/40"
                     />
-                  </AutoComplete>
-                </Form.Item>
+                    {liveParams.origin && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLiveParams(prev => ({ ...prev, origin: '' }));
+                          form.setFieldsValue({ origin: '' });
+                        }}
+                        className="p-1 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-white transition-colors"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Lightweight Floating Frosted Glass Popover */}
+                  {showOriginPopover && (
+                    <div className="absolute left-0 top-full mt-1.5 w-full max-h-48 overflow-y-auto rounded-2xl p-1.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-white/90 dark:border-white/15 shadow-[0_12px_32px_rgba(15,23,42,0.14)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.6)] z-50 animate-fadeIn space-y-0.5 no-scrollbar">
+                      {ORIGINS.filter(o => !liveParams.origin || o.value.toLowerCase().includes(liveParams.origin.toLowerCase())).slice(0, 4).map((opt) => (
+                        <div
+                          key={opt.value}
+                          onClick={() => {
+                            setLiveParams(prev => ({ ...prev, origin: opt.value }));
+                            form.setFieldsValue({ origin: opt.value });
+                            setShowOriginPopover(false);
+                          }}
+                          className="w-full px-3 py-2 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-blue-950/60 hover:text-blue-600 dark:hover:text-blue-400 flex items-center justify-between transition-colors cursor-pointer"
+                        >
+                          <span>{opt.value}</span>
+                          <span className="text-[10px] text-slate-400 font-mono">Select ↗</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
 
                 {/* Destination */}
-                <Form.Item
-                  label={<span className="text-[11px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">Destination</span>}
-                  name="destination"
-                  rules={[{ required: true, message: 'Please select destination' }]}
-                  className="mb-0"
-                >
-                  <AutoComplete
-                    options={DESTINATIONS}
-                    filterOption={(inputValue, option) =>
-                      option?.value?.toUpperCase().indexOf(inputValue.toUpperCase()) !== -1
-                    }
-                    className="studio-input w-full"
-                  >
-                    <Input
-                      size="large"
-                      prefix={<EnvironmentOutlined className="text-slate-600 dark:text-slate-200 mr-1.5" />}
+                <div className="relative" ref={destWrapperRef}>
+                  <label className="text-[11px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider block mb-1.5">
+                    Destination
+                  </label>
+                  <div className="relative flex items-center h-11 px-3.5 rounded-2xl bg-white/75 dark:bg-white/[0.08] backdrop-blur-xl border border-white/80 dark:border-white/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.9),0_2px_8px_rgba(15,23,42,0.04)] focus-within:ring-2 focus-within:ring-blue-500/30 focus-within:border-blue-500/50 transition-all">
+                    <EnvironmentOutlined className="text-slate-600 dark:text-slate-300 mr-2 shrink-0 text-xs" />
+                    <input
+                      type="text"
+                      value={liveParams.destination || ''}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setLiveParams(prev => ({ ...prev, destination: val }));
+                        form.setFieldsValue({ destination: val });
+                        setShowDestPopover(true);
+                      }}
+                      onFocus={() => setShowDestPopover(true)}
                       placeholder="e.g. Tokyo, Japan"
-                      className="studio-input h-11 font-medium bg-slate-100/85 dark:bg-white/[0.08] border border-slate-200/60 dark:border-white/20 rounded-[14px] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-white/40"
+                      className="w-full bg-transparent border-none outline-none text-xs sm:text-sm font-semibold text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-white/40"
                     />
-                  </AutoComplete>
-                </Form.Item>
+                    {liveParams.destination && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLiveParams(prev => ({ ...prev, destination: '' }));
+                          form.setFieldsValue({ destination: '' });
+                        }}
+                        className="p-1 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-white transition-colors"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Lightweight Floating Frosted Glass Popover */}
+                  {showDestPopover && (
+                    <div className="absolute left-0 top-full mt-1.5 w-full max-h-48 overflow-y-auto rounded-2xl p-1.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-white/90 dark:border-white/15 shadow-[0_12px_32px_rgba(15,23,42,0.14)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.6)] z-50 animate-fadeIn space-y-0.5 no-scrollbar">
+                      {DESTINATIONS.filter(d => !liveParams.destination || d.value.toLowerCase().includes(liveParams.destination.toLowerCase())).slice(0, 4).map((opt) => (
+                        <div
+                          key={opt.value}
+                          onClick={() => {
+                            setLiveParams(prev => ({ ...prev, destination: opt.value }));
+                            form.setFieldsValue({ destination: opt.value });
+                            setShowDestPopover(false);
+                          }}
+                          className="w-full px-3 py-2 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-blue-950/60 hover:text-blue-600 dark:hover:text-blue-400 flex items-center justify-between transition-colors cursor-pointer"
+                        >
+                          <span>{opt.value}</span>
+                          <span className="text-[10px] text-slate-400 font-mono">Select ↗</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
 
               {/* Row 2: Days | Members | Budget + Currency (Responsive: 2-col on mobile, 3-col on desktop) */}

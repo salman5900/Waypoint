@@ -222,7 +222,10 @@ export default function RoadmapView({
                   <button
                     type="button"
                     onClick={() => openAuthModal('otp')}
-                    className="w-full sm:flex-1 py-3 px-5 rounded-full text-xs sm:text-sm font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-slate-100 active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md"
+                    className="w-full sm:flex-1 py-3 px-5 rounded-full text-xs sm:text-sm font-bold text-white active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-blue-500/25 hover:opacity-95"
+                    style={{
+                      background: 'linear-gradient(135deg, #2563eb 0%, #0284c7 100%)',
+                    }}
                   >
                     <span>Sign In / Create Account</span>
                     <ArrowRight className="w-4 h-4" />
@@ -241,7 +244,10 @@ export default function RoadmapView({
                   <button
                     type="button"
                     onClick={onPlanTrip}
-                    className="w-full sm:flex-1 py-3 px-5 rounded-full text-xs sm:text-sm font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-slate-100 active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md"
+                    className="w-full sm:flex-1 py-3 px-5 rounded-full text-xs sm:text-sm font-bold text-white hover:opacity-95 active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-blue-500/25"
+                    style={{
+                      background: 'linear-gradient(135deg, #2563eb 0%, #0284c7 100%)',
+                    }}
                   >
                     <span>Go to Planner</span>
                     <ArrowRight className="w-4 h-4" />

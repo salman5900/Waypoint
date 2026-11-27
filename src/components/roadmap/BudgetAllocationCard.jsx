@@ -94,9 +94,9 @@ export default function BudgetAllocationCard({
       sublabel: 'Daily Meals & Cafes',
       amount: foodAndDining,
       percent: Math.round(pFood),
-      color: '#059669',
-      dotBg: 'bg-emerald-500',
-      iconBg: 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/60',
+      color: '#F59E0B',
+      dotBg: 'bg-amber-500',
+      iconBg: 'bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-200/60 dark:border-amber-800/60',
       icon: <Utensils className="w-3.5 h-3.5" />,
     },
     {
@@ -105,9 +105,9 @@ export default function BudgetAllocationCard({
       sublabel: 'Passes & Local Rail',
       amount: activitiesAndTransit,
       percent: Math.round(pTransit),
-      color: '#D97706',
-      dotBg: 'bg-amber-500',
-      iconBg: 'bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-200/60 dark:border-amber-800/60',
+      color: '#6366F1',
+      dotBg: 'bg-indigo-500',
+      iconBg: 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800/60',
       icon: <Sparkles className="w-3.5 h-3.5" />,
     },
   ];
@@ -173,7 +173,7 @@ export default function BudgetAllocationCard({
                 cx="80"
                 cy="80"
                 r={radius}
-                stroke="#059669"
+                stroke="#F59E0B"
                 strokeWidth={hoveredCategory === 'dining' ? "20" : "16"}
                 strokeDasharray={`${lenFood} ${circumference}`}
                 strokeDashoffset={-offsetFood}
@@ -189,7 +189,7 @@ export default function BudgetAllocationCard({
                 cx="80"
                 cy="80"
                 r={radius}
-                stroke="#D97706"
+                stroke="#6366F1"
                 strokeWidth={hoveredCategory === 'transit' ? "20" : "16"}
                 strokeDasharray={`${lenTransit} ${circumference}`}
                 strokeDashoffset={-offsetTransit}
