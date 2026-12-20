@@ -173,7 +173,7 @@ export default function RoadmapView({
   return (
     <div className={`w-full select-none text-slate-800 dark:text-slate-100 ${
       currentLayout === 'bento' && viewState === 'active'
-        ? 'max-w-[1400px] mx-auto min-h-full md:h-full lg:h-[calc(100vh-92px)] md:max-h-[860px] flex flex-col justify-start md:justify-center px-0 md:px-4 sm:px-6 py-0 md:overflow-hidden'
+        ? 'max-w-[1400px] mx-auto w-full flex flex-col justify-start px-0 md:px-4 sm:px-6 pt-2 pb-10 overflow-visible'
         : 'max-w-[1280px] mx-auto px-0 md:px-6 sm:px-8 py-0 md:py-6 sm:py-10 flex flex-col items-center justify-start'
     }`}>
       
@@ -402,7 +402,7 @@ export default function RoadmapView({
               /* DESIGN 2: BENTO GRID INTERACTIVE COCKPIT            */
               /* Locked 100% to single desktop viewport (No Scroll)  */
               /* =================================================== */
-              <div className="w-full h-full lg:h-[calc(100vh-120px)] max-h-[820px] flex flex-col justify-start overflow-hidden animate-fadeIn max-w-[1400px] mx-auto">
+              <div className="w-full flex flex-col justify-start overflow-visible pb-6 animate-fadeIn max-w-[1400px] mx-auto">
                 <BentoRoadmapWorkspace 
                   itinerary={itinerary}
                   selectedFlightIndex={selectedFlightIndex}

@@ -197,7 +197,7 @@ export default function App() {
     setActiveTab('roadmap');
   };
 
-  const isScrollable = activeTab === 'overview' || (activeTab === 'roadmap' && roadmapLayout === 'editorial') || activeTab === 'settings';
+  const isScrollable = activeTab === 'overview' || activeTab === 'roadmap' || activeTab === 'settings';
 
   // Listen passively to whichever container scrolls (container or window)
   useEffect(() => {
