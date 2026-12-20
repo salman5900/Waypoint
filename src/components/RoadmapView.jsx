@@ -342,6 +342,7 @@ export default function RoadmapView({
                 {/* Section 4: Asymmetric Split-View Itinerary (65% Timeline / 35% Dining & Checklist) */}
                 <DailyItineraryTimeline 
                   days={itinerary.days}
+                  destination={destination}
                   currency={currency}
                   selectedFlight={selectedFlight}
                   selectedHotel={selectedHotel}

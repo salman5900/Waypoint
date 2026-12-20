@@ -113,87 +113,79 @@ export default function BudgetAllocationCard({
   ];
 
   return (
-    <div className="w-full mb-10 sm:mb-12">
-      {/* 2-Column Bento Budget Strip */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+    <div className="w-full mb-8 sm:mb-10">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         
-        {/* ======================================================= */}
-        {/* LEFT CARD: Interactive SVG Donut Ring                   */}
-        {/* ======================================================= */}
-        <div className="lg:col-span-4 roadmap-glass-card p-6 sm:p-7 rounded-[32px] flex flex-col items-center justify-center text-center relative shadow-xs">
-          <div className="relative w-48 h-48 flex items-center justify-center">
+        {/* LEFT CARD: Architectural Donut Ring */}
+        <div className="lg:col-span-4 roadmap-glass-card p-6 rounded-2xl border border-white/95 dark:border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_8px_28px_rgba(15,23,42,0.06)] flex flex-col items-center justify-center text-center relative">
+          <div className="relative w-44 h-44 flex items-center justify-center">
             <svg 
               className="w-full h-full -rotate-90 transform" 
               viewBox="0 0 160 160"
             >
-              {/* Background Track */}
               <circle
                 cx="80"
                 cy="80"
                 r={radius}
-                className="stroke-slate-100 dark:stroke-slate-800"
-                strokeWidth="16"
+                className="stroke-slate-200/70 dark:stroke-slate-800"
+                strokeWidth="12"
                 fill="transparent"
               />
 
-              {/* Segment 1: Flights */}
               <circle
                 cx="80"
                 cy="80"
                 r={radius}
                 stroke="#2563EB"
-                strokeWidth={hoveredCategory === 'flights' ? "20" : "16"}
+                strokeWidth={hoveredCategory === 'flights' ? "16" : "12"}
                 strokeDasharray={`${lenFlights} ${circumference}`}
                 strokeDashoffset={-offsetFlights}
-                strokeLinecap="round"
+                strokeLinecap="butt"
                 fill="transparent"
                 className="transition-all duration-300 cursor-pointer"
                 onMouseEnter={() => setHoveredCategory('flights')}
                 onMouseLeave={() => setHoveredCategory(null)}
               />
 
-              {/* Segment 2: Stays */}
               <circle
                 cx="80"
                 cy="80"
                 r={radius}
                 stroke="#0284C7"
-                strokeWidth={hoveredCategory === 'hotels' ? "20" : "16"}
+                strokeWidth={hoveredCategory === 'hotels' ? "16" : "12"}
                 strokeDasharray={`${lenHotels} ${circumference}`}
                 strokeDashoffset={-offsetHotels}
-                strokeLinecap="round"
+                strokeLinecap="butt"
                 fill="transparent"
                 className="transition-all duration-300 cursor-pointer"
                 onMouseEnter={() => setHoveredCategory('hotels')}
                 onMouseLeave={() => setHoveredCategory(null)}
               />
 
-              {/* Segment 3: Dining */}
               <circle
                 cx="80"
                 cy="80"
                 r={radius}
                 stroke="#F59E0B"
-                strokeWidth={hoveredCategory === 'dining' ? "20" : "16"}
+                strokeWidth={hoveredCategory === 'dining' ? "16" : "12"}
                 strokeDasharray={`${lenFood} ${circumference}`}
                 strokeDashoffset={-offsetFood}
-                strokeLinecap="round"
+                strokeLinecap="butt"
                 fill="transparent"
                 className="transition-all duration-300 cursor-pointer"
                 onMouseEnter={() => setHoveredCategory('dining')}
                 onMouseLeave={() => setHoveredCategory(null)}
               />
 
-              {/* Segment 4: Transit */}
               <circle
                 cx="80"
                 cy="80"
                 r={radius}
                 stroke="#6366F1"
-                strokeWidth={hoveredCategory === 'transit' ? "20" : "16"}
+                strokeWidth={hoveredCategory === 'transit' ? "16" : "12"}
                 strokeDasharray={`${lenTransit} ${circumference}`}
                 strokeDashoffset={-offsetTransit}
-                strokeLinecap="round"
+                strokeLinecap="butt"
                 fill="transparent"
                 className="transition-all duration-300 cursor-pointer"
                 onMouseEnter={() => setHoveredCategory('transit')}
@@ -201,47 +193,51 @@ export default function BudgetAllocationCard({
               />
             </svg>
 
-            {/* Centered Total Display */}
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span className="text-2xl font-black text-slate-900 dark:text-slate-50 tracking-tight font-mono transition-all duration-300">
+              <span className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight tabular-nums font-mono">
                 {formatCurrency(totalCalculated)}
               </span>
-              <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-0.5">
-                EST. TOTAL
+              <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-[0.16em] mt-0.5">
+                Est. Total
               </span>
             </div>
           </div>
 
-          <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-400 mt-3 m-0">
-            Hover ring segments or tiles to inspect shares
+          <p className="text-[11px] font-medium text-slate-400 dark:text-slate-500 mt-3 m-0">
+            Hover a slice to inspect allocation
           </p>
         </div>
 
-        {/* ======================================================= */}
-        {/* RIGHT CARD: 2×2 Category Bento Grid + Status Pill       */}
-        {/* ======================================================= */}
-        <div className="lg:col-span-8 roadmap-glass-card p-6 sm:p-7 rounded-[32px] flex flex-col justify-between space-y-4 shadow-xs">
+        {/* RIGHT CARD: Sharp KPI Breakdown Grid + Segmented Bar */}
+        <div className="lg:col-span-8 roadmap-glass-card p-6 rounded-2xl border border-white/95 dark:border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_8px_28px_rgba(15,23,42,0.06)] flex flex-col justify-between gap-4">
           
           {/* Header Row */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1 border-b border-slate-200/60 dark:border-white/10">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200/70 dark:border-white/10">
             <div>
-              <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-50 tracking-tight">
-                Live Budget Cockpit
+              <h3 className="text-base font-extrabold text-slate-900 dark:text-white tracking-tight">
+                Live Budget Breakdown
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 m-0">
-                Synchronized with flight routes and accommodations selected below.
+                Updates instantly as you swap flights or accommodations below.
               </p>
             </div>
 
-            {/* Live Sync Status Pill */}
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-500/30 shadow-2xs self-start sm:self-auto">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Live Sync • Recalculates on Selection</span>
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-[0.12em] bg-blue-500/10 text-blue-700 dark:text-sky-300 border border-blue-500/20 self-start sm:self-auto">
+              <span className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-sky-400" />
+              <span>Live Sync</span>
             </div>
           </div>
 
-          {/* 2×2 Category Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          {/* Crisp Proportional Stacked Bar */}
+          <div className="w-full h-2 rounded-full overflow-hidden flex gap-0.5 bg-slate-200/50 dark:bg-slate-800/80">
+            <div style={{ width: `${pFlights}%`, backgroundColor: '#2563EB' }} className="h-full transition-all duration-300" />
+            <div style={{ width: `${pHotels}%`, backgroundColor: '#0284C7' }} className="h-full transition-all duration-300" />
+            <div style={{ width: `${pFood}%`, backgroundColor: '#F59E0B' }} className="h-full transition-all duration-300" />
+            <div style={{ width: `${pTransit}%`, backgroundColor: '#6366F1' }} className="h-full transition-all duration-300" />
+          </div>
+
+          {/* 2×2 Architectural Tiles */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {categories.map((cat) => {
               const isHovered = hoveredCategory === cat.id;
               return (
@@ -249,10 +245,10 @@ export default function BudgetAllocationCard({
                   key={cat.id}
                   onMouseEnter={() => setHoveredCategory(cat.id)}
                   onMouseLeave={() => setHoveredCategory(null)}
-                  className={`p-4 rounded-2xl bg-white/85 dark:bg-slate-900/80 border border-slate-200/70 dark:border-white/10 shadow-2xs transition-all duration-200 cursor-pointer ${
+                  className={`p-3.5 rounded-xl bg-white/80 dark:bg-slate-900/70 border transition-all duration-200 cursor-pointer ${
                     isHovered 
-                      ? 'shadow-md scale-[1.01] bg-white dark:bg-slate-800 ring-1 ring-blue-500/20 border-blue-200 dark:border-blue-400/30' 
-                      : 'hover:border-slate-300 dark:hover:border-white/20'
+                      ? 'border-blue-500/40 bg-white dark:bg-slate-800 shadow-[0_6px_18px_rgba(37,99,235,0.1)]' 
+                      : 'border-slate-200/70 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20'
                   }`}
                 >
                   <div className="flex items-center justify-between">
@@ -260,26 +256,23 @@ export default function BudgetAllocationCard({
                       <div className={`p-1.5 rounded-lg ${cat.iconBg} flex items-center justify-center`}>
                         {cat.icon}
                       </div>
-                      <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                      <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
                         {cat.label}
                       </span>
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      <span className={`w-2 h-2 rounded-full ${cat.dotBg}`} />
-                      <span 
-                        style={{ color: cat.color }} 
-                        className="text-xs font-black font-mono"
-                      >
-                        {cat.percent}%
-                      </span>
-                    </div>
+                    <span 
+                      style={{ color: cat.color }} 
+                      className="text-xs font-extrabold font-mono tabular-nums"
+                    >
+                      {cat.percent}%
+                    </span>
                   </div>
 
-                  <div className="mt-2.5 flex items-baseline justify-between">
-                    <span className="text-lg font-black text-slate-900 dark:text-slate-50 tracking-tight font-mono">
+                  <div className="mt-2.5 flex items-baseline justify-between gap-2">
+                    <span className="text-lg font-extrabold text-slate-900 dark:text-white tracking-tight font-mono tabular-nums">
                       {formatCurrency(cat.amount)}
                     </span>
-                    <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-400 truncate max-w-[140px]">
+                    <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate max-w-[140px]">
                       {cat.sublabel}
                     </span>
                   </div>

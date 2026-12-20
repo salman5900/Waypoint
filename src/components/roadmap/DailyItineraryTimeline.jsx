@@ -24,6 +24,7 @@ import {
 
 export default function DailyItineraryTimeline({
   days = [],
+  destination = '',
   currency = 'USD',
   selectedFlight,
   selectedHotel,
@@ -32,6 +33,7 @@ export default function DailyItineraryTimeline({
 }) {
   const [selectedDay, setSelectedDay] = useState(1);
   const [expandedItems, setExpandedItems] = useState({ '1-0': true, '1-1': true });
+  const shortDestination = destination?.split(',')?.[0]?.trim() || 'Destination';
   
   // Checklist state stored in localStorage if not supplied by parent
   const checklistStorageKey = 'waypoint_manual_booking_checklist_v1';
@@ -40,7 +42,7 @@ export default function DailyItineraryTimeline({
     { id: 'hotel', text: `Reserve Stay (${selectedHotel?.name || 'Selected Property'})`, checked: false },
     { id: 'maps', text: 'Download Offline Maps & Metro Guides', checked: true },
     { id: 'esim', text: 'Order e-SIM or Mobile Pocket Wi-Fi', checked: false },
-    { id: 'passes', text: `Reserve ${itinerary?.destination?.split(',')?.[0]?.trim() || 'Destination'} Sightseeing & Entry Passes`, checked: false },
+    { id: 'passes', text: `Reserve ${shortDestination} Sightseeing & Entry Passes`, checked: false },
   ];
 
   const [internalChecklist, setInternalChecklist] = useState(() => {
@@ -56,7 +58,6 @@ export default function DailyItineraryTimeline({
   // Keep flight/hotel names and destination fresh in checklist if not checked
   useEffect(() => {
     if (propChecklist) return;
-    const destName = itinerary?.destination?.split(',')?.[0]?.trim();
     setInternalChecklist((prev) => 
       prev.map((item) => {
         if (item.id === 'flight' && !item.checked && selectedFlight) {
@@ -65,13 +66,13 @@ export default function DailyItineraryTimeline({
         if (item.id === 'hotel' && !item.checked && selectedHotel) {
           return { ...item, text: `Reserve Stay (${selectedHotel.name})` };
         }
-        if (item.id === 'passes' && !item.checked && destName) {
-          return { ...item, text: `Reserve ${destName} Sightseeing & Entry Passes` };
+        if (item.id === 'passes' && !item.checked && destination) {
+          return { ...item, text: `Reserve ${shortDestination} Sightseeing & Entry Passes` };
         }
         return item;
       })
     );
-  }, [selectedFlight, selectedHotel, propChecklist, itinerary?.destination]);
+  }, [selectedFlight, selectedHotel, propChecklist, destination, shortDestination]);
 
   // Persist checklist
   const internalToggleChecklistItem = (id) => {
@@ -154,25 +155,23 @@ export default function DailyItineraryTimeline({
   return (
     <div className="w-full space-y-6">
       
-      {/* ========================================================= */}
-      {/* STICKY DAY SELECTOR PILL BAR                              */}
-      {/* ========================================================= */}
-      <div className="sticky top-[80px] z-30 py-3 -mx-4 px-4 sm:mx-0 sm:px-0 backdrop-blur-xl bg-white/75 dark:bg-slate-900/80 border-y sm:border sm:rounded-full border-slate-200/80 dark:border-white/10 shadow-xs flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 pl-2 sm:pl-4">
-          <Compass className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-          <span className="text-xs font-black text-slate-900 dark:text-slate-50 tracking-tight">
-            Schedule View:
+      {/* STICKY DAY SELECTOR BAR */}
+      <div className="sticky top-[78px] z-30 p-1.5 rounded-2xl backdrop-blur-2xl backdrop-saturate-[180%] bg-white/80 dark:bg-[#0c121e]/82 border border-white/95 dark:border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_8px_24px_rgba(15,23,42,0.08)] flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 pl-3">
+          <Compass className="w-4 h-4 text-blue-600 dark:text-sky-400" />
+          <span className="text-xs font-extrabold text-slate-900 dark:text-white tracking-tight">
+            Itinerary
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 pr-2 sm:pr-4">
+        <div className="flex flex-wrap items-center gap-1 pr-0.5">
           <button
             type="button"
             onClick={() => setSelectedDay('all')}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer transition-all ${
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-all ${
               selectedDay === 'all'
-                ? 'bg-blue-600 text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-white/80 dark:hover:bg-slate-800'
+                ? 'bg-blue-600 text-white shadow-sm shadow-blue-600/25'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-white/10'
             }`}
           >
             All Days
@@ -183,10 +182,10 @@ export default function DailyItineraryTimeline({
               key={d.day}
               type="button"
               onClick={() => setSelectedDay(d.day)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer transition-all ${
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-all ${
                 selectedDay === d.day
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-white/80 dark:hover:bg-slate-800'
+                  ? 'bg-blue-600 text-white shadow-sm shadow-blue-600/25'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-white/10'
               }`}
             >
               Day {d.day}
@@ -195,32 +194,28 @@ export default function DailyItineraryTimeline({
         </div>
       </div>
 
-      {/* ========================================================= */}
-      {/* 2-COLUMN ASYMMETRIC SPLIT LAYOUT (65% Left / 35% Right)   */}
-      {/* ========================================================= */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      {/* 2-COLUMN ASYMMETRIC SPLIT LAYOUT */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         
-        {/* --------------------------------------------------------- */}
-        {/* LEFT COLUMN (65% / 8 Cols): Interactive Timeline          */}
-        {/* --------------------------------------------------------- */}
-        <div className="lg:col-span-8 space-y-8">
+        {/* LEFT COLUMN (8 Cols): Interactive Timeline */}
+        <div className="lg:col-span-8 space-y-5">
           {displayedDays.map((dayPlan) => (
             <div 
               key={dayPlan.day}
-              className="roadmap-glass-card p-6 sm:p-8 rounded-[32px] space-y-6"
+              className="roadmap-glass-card p-5 sm:p-6 rounded-2xl border border-white/95 dark:border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_8px_28px_rgba(15,23,42,0.06)] space-y-5"
             >
-              {/* Editorial Chapter Header (Clean Horizontal Layout) */}
-              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-3 border-b border-slate-200/60 dark:border-white/10 pb-4">
+              {/* Chapter Header */}
+              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 border-b border-slate-200/70 dark:border-white/10 pb-3.5">
                 <div className="space-y-1">
-                  <span className="font-black text-xs text-blue-600 dark:text-blue-400 uppercase tracking-widest block font-mono">
-                    CHAPTER {String(dayPlan.day).padStart(2, '0')}
+                  <span className="font-bold text-[11px] text-blue-600 dark:text-sky-400 uppercase tracking-[0.18em] block font-mono">
+                    Day {String(dayPlan.day).padStart(2, '0')}
                   </span>
-                  <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-50 tracking-tight leading-snug">
+                  <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
                     {dayPlan.theme}
                   </h3>
                 </div>
 
-                <span className="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-white/10 shrink-0 self-start sm:self-auto">
+                <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100/90 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-white/10 shrink-0 self-start sm:self-auto tabular-nums">
                   {dayPlan.activities?.length || 0} Stops
                 </span>
               </div>
@@ -326,18 +321,18 @@ export default function DailyItineraryTimeline({
         {/* --------------------------------------------------------- */}
         <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-[140px]">
           
-          {/* 1. Curated Dining Card for Selected Day */}
-          <div className="roadmap-glass-card p-6 rounded-[28px] space-y-4">
-            <div className="flex items-center justify-between pb-1 border-b border-slate-200/60 dark:border-white/10">
+          {/* 1. Curated Dining Card (Golden Hour Amber Accent) */}
+          <div className="roadmap-glass-card p-5 rounded-2xl border border-white/95 dark:border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_8px_28px_rgba(15,23,42,0.06)] space-y-4">
+            <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/70 dark:border-white/10">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200/60 dark:border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                <div className="w-7 h-7 rounded-lg bg-amber-500/12 border border-amber-500/25 flex items-center justify-center text-amber-600 dark:text-amber-400">
                   <Utensils className="w-3.5 h-3.5" />
                 </div>
-                <h3 className="text-base font-black text-slate-900 dark:text-slate-50 tracking-tight">
+                <h3 className="text-sm font-extrabold text-slate-900 dark:text-white tracking-tight">
                   Curated Dining
                 </h3>
               </div>
-              <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 px-2 py-0.5 rounded-full border border-emerald-200/60 dark:border-emerald-500/30">
+              <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-amber-700 dark:text-amber-300 bg-amber-500/12 px-2 py-0.5 rounded-md border border-amber-500/25">
                 Day {activeDayPlan?.day || 1}
               </span>
             </div>
@@ -346,9 +341,9 @@ export default function DailyItineraryTimeline({
               {activeDayPlan?.restaurantPicks?.map((rest, idx) => (
                 <div 
                   key={idx}
-                  className="p-3.5 sm:p-4 rounded-2xl bg-white/85 dark:bg-slate-900/80 border border-slate-200/80 dark:border-white/10 shadow-xs hover:border-emerald-200 dark:hover:border-emerald-500/40 transition-all flex items-start gap-3.5 group"
+                  className="p-3 rounded-xl bg-white/80 dark:bg-slate-900/75 border border-slate-200/70 dark:border-white/10 hover:border-amber-400/50 transition-all flex items-start gap-3 group"
                 >
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden shrink-0 border border-slate-100 dark:border-white/10 bg-slate-900 relative">
+                  <div className="w-14 h-14 rounded-lg overflow-hidden shrink-0 border border-slate-200/60 dark:border-white/10 bg-slate-900 relative">
                     <img
                       src={resolveRestaurantPhoto(rest)}
                       alt={rest.name}
@@ -361,18 +356,18 @@ export default function DailyItineraryTimeline({
 
                   <div className="flex-1 min-w-0 space-y-1">
                     <div className="flex items-start justify-between gap-1.5">
-                      <h4 className="font-black text-slate-900 dark:text-slate-50 text-sm truncate">{rest.name}</h4>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0">
+                      <h4 className="font-bold text-slate-900 dark:text-white text-[13px] truncate">{rest.name}</h4>
+                      <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0 tabular-nums">
                         {rest.priceRange}
                       </span>
                     </div>
 
-                    <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 m-0 truncate">
+                    <p className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 m-0 truncate">
                       {rest.cuisine}
                     </p>
 
                     <div className="text-[11px] text-slate-600 dark:text-slate-400 line-clamp-1">
-                      <span className="font-bold text-slate-700 dark:text-slate-300">Must Try: </span>
+                      <span className="font-semibold text-slate-700 dark:text-slate-300">Must Try: </span>
                       <span>{rest.signatureDish}</span>
                     </div>
 
@@ -382,7 +377,7 @@ export default function DailyItineraryTimeline({
                           href={rest.mapUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 transition-colors"
+                          className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 dark:text-sky-400 hover:text-blue-700 dark:hover:text-sky-300 transition-colors"
                         >
                           <MapPin className="w-3 h-3" />
                           <span>Google Maps</span>
@@ -396,48 +391,48 @@ export default function DailyItineraryTimeline({
             </div>
           </div>
 
-          {/* 2. Interactive Manual Booking Checklist */}
-          <div className="roadmap-glass-card p-6 rounded-[28px] space-y-4">
-            <div className="flex items-center justify-between pb-1 border-b border-slate-200/60 dark:border-white/10">
+          {/* 2. Interactive Booking Checklist */}
+          <div className="roadmap-glass-card p-5 rounded-2xl border border-white/95 dark:border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_8px_28px_rgba(15,23,42,0.06)] space-y-4">
+            <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/70 dark:border-white/10">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-500/15 border border-blue-200/60 dark:border-blue-500/30 flex items-center justify-center text-blue-600 dark:text-blue-400">
+                <div className="w-7 h-7 rounded-lg bg-blue-500/12 border border-blue-500/25 flex items-center justify-center text-blue-600 dark:text-sky-400">
                   <CheckSquare className="w-3.5 h-3.5" />
                 </div>
-                <h3 className="text-base font-black text-slate-900 dark:text-slate-50 tracking-tight">
+                <h3 className="text-sm font-extrabold text-slate-900 dark:text-white tracking-tight">
                   Booking Checklist
                 </h3>
               </div>
-              <span className="text-xs font-black text-blue-600 dark:text-blue-400 font-mono">
-                {checklistPercent}% Done
+              <span className="text-xs font-extrabold text-blue-600 dark:text-sky-400 font-mono tabular-nums">
+                {checklistPercent}%
               </span>
             </div>
 
             {/* Live Progress Bar */}
-            <div className="space-y-1">
-              <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden border border-slate-200/60 dark:border-white/10">
+            <div className="space-y-1.5">
+              <div className="w-full h-1.5 rounded-full bg-slate-200/70 dark:bg-slate-800 overflow-hidden">
                 <div 
-                  style={{ width: `${checklistPercent}%` }}
-                  className="h-full bg-blue-600 transition-all duration-300 rounded-full"
+                  style={{ width: `${checklistPercent}%`, background: 'linear-gradient(90deg, #2563eb 0%, #0284c7 100%)' }}
+                  className="h-full transition-all duration-300 rounded-full"
                 />
               </div>
-              <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 text-right m-0">
-                {completedCount} of {checklist.length} logistics secured
+              <p className="text-[11px] font-medium text-slate-400 dark:text-slate-500 text-right m-0 tabular-nums">
+                {completedCount} of {checklist.length} secured
               </p>
             </div>
 
             {/* Checklist Items */}
-            <div className="space-y-2 pt-1">
+            <div className="space-y-2">
               {checklist.map((item) => (
                 <div
                   key={item.id}
                   onClick={() => toggleChecklistItem(item.id)}
                   className={`p-3 rounded-xl border flex items-center gap-2.5 text-xs font-semibold cursor-pointer transition-all ${
                     item.checked
-                      ? 'bg-blue-50/60 dark:bg-blue-950/30 border-blue-200/70 dark:border-blue-500/30 text-slate-500 dark:text-slate-500 line-through'
-                      : 'bg-white/80 dark:bg-slate-900/80 border-slate-200/80 dark:border-white/10 text-slate-800 dark:text-slate-200 hover:border-slate-300 dark:hover:border-white/20'
+                      ? 'bg-blue-500/8 dark:bg-blue-500/12 border-blue-500/25 text-slate-500 dark:text-slate-400 line-through'
+                      : 'bg-white/80 dark:bg-slate-900/75 border-slate-200/70 dark:border-white/10 text-slate-800 dark:text-slate-100 hover:border-slate-300 dark:hover:border-white/20'
                   }`}
                 >
-                  <div className={`w-4 h-4 rounded-md flex items-center justify-center border transition-all ${
+                  <div className={`w-4 h-4 rounded-md flex items-center justify-center border shrink-0 transition-all ${
                     item.checked
                       ? 'bg-blue-600 border-blue-600 text-white'
                       : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800'
@@ -450,9 +445,9 @@ export default function DailyItineraryTimeline({
             </div>
 
             {checklistPercent === 100 && (
-              <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-bold flex items-center gap-2 animate-fadeIn">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <span>All trip logistics secured! You're ready to fly.</span>
+              <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-800 dark:text-amber-300 text-xs font-bold flex items-center gap-2 animate-fadeIn">
+                <CheckCircle2 className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                <span>All trip logistics secured! Ready to depart.</span>
               </div>
             )}
           </div>

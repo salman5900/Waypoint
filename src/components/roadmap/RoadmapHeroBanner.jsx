@@ -53,78 +53,80 @@ export default function RoadmapHeroBanner({ itinerary, onPlanTrip, onOpenEmailMo
     }
   };
 
+  const rawDest = (itinerary?.destination || itinerary?.tripTitle || 'Curated Destination').trim();
+  const displayDest = rawDest.length > 34 ? rawDest.split(',')[0].trim().toUpperCase() : rawDest.toUpperCase();
+
   return (
-    <div className="w-full mb-10 sm:mb-12">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+    <div className="w-full mb-8 sm:mb-10">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
         
-        {/* ======================================================= */}
-        {/* LEFT COLUMN (60% / 7 Cols): Content & Spacious Email     */}
-        {/* ======================================================= */}
+        {/* LEFT COLUMN (7 Cols): Sharper Editorial Header */}
         <div className="lg:col-span-7 space-y-5 text-left">
           
-          {/* Eyebrow Label */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-500/30 shadow-2xs">
-            <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-            <span>01 • CURATED ITINERARY</span>
+          {/* Crisp Eyebrow */}
+          <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-blue-600 dark:text-sky-400">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+            <span>Curated Itinerary</span>
           </div>
 
-          {/* Bold Dark-Slate Trip Title */}
-          <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-black text-slate-900 dark:text-slate-50 tracking-tight leading-[1.08]">
+          {/* Tight Architectural Headline */}
+          <h1 className="text-3xl sm:text-4xl lg:text-[2.85rem] font-extrabold text-slate-900 dark:text-white tracking-[-0.03em] leading-[1.06]">
             {itinerary?.tripTitle || 'Curated Travel Roadmap'}
           </h1>
 
           {/* Clean Summary */}
-          <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base leading-relaxed max-w-xl font-normal">
+          <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-[15px] leading-relaxed max-w-xl font-normal">
             {itinerary?.summary}
           </p>
 
-          {/* Compact Glass Metadata Pills */}
-          <div className="flex flex-wrap items-center gap-2.5 pt-1">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-white/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 shadow-xs backdrop-blur-md">
-              <Calendar className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+          {/* Architectural Hairline Metadata Strip */}
+          <div className="inline-flex flex-wrap items-center divide-x divide-slate-200/80 dark:divide-white/12 rounded-xl bg-white/75 dark:bg-slate-900/65 backdrop-blur-xl border border-white/95 dark:border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_4px_18px_rgba(15,23,42,0.05)] overflow-hidden">
+            <div className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 tabular-nums">
+              <Calendar className="w-3.5 h-3.5 text-blue-600 dark:text-sky-400" />
               <span>{daysCount} Days</span>
             </div>
 
-            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-white/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 shadow-xs backdrop-blur-md">
-              <Plane className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400" />
+            <div className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 tabular-nums">
+              <Plane className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
               <span>{flightsCount} Flight Routes</span>
             </div>
 
-            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-white/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 shadow-xs backdrop-blur-md">
-              <Hotel className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400" />
+            <div className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 tabular-nums">
+              <Hotel className="w-3.5 h-3.5 text-amber-500" />
               <span>{hotelsCount} Stays</span>
             </div>
           </div>
 
-          {/* Spacious Action Bar */}
-          <div className="pt-2">
+          {/* Primary & Secondary Actions */}
+          <div className="pt-1">
             {!showEmailInput ? (
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <button
                   type="button"
-                  onClick={() => onOpenEmailModal ? onOpenEmailModal() : setShowEmailInput(true)}
-                  className="px-5 py-2.5 rounded-full text-xs font-bold bg-white/95 dark:bg-slate-900/85 text-slate-800 dark:text-slate-200 border border-slate-200/90 dark:border-white/15 hover:bg-white dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 active:scale-98 transition-all flex items-center gap-2 cursor-pointer shadow-xs"
+                  onClick={onPlanTrip}
+                  style={{ background: 'linear-gradient(135deg, #2563eb 0%, #0284c7 100%)' }}
+                  className="px-5 py-2.5 rounded-xl text-xs font-bold text-white hover:brightness-105 active:scale-[0.98] transition-all flex items-center gap-2 cursor-pointer shadow-[0_8px_22px_rgba(37,99,235,0.28)]"
                 >
-                  <Mail className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                  <span>Email Roadmap</span>
+                  <span>Edit in Planner</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </button>
 
                 <button
                   type="button"
-                  onClick={onPlanTrip}
-                  className="px-5 py-2.5 rounded-full text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 active:scale-98 transition-all flex items-center gap-1.5 cursor-pointer shadow-md shadow-blue-600/20"
+                  onClick={() => onOpenEmailModal ? onOpenEmailModal() : setShowEmailInput(true)}
+                  className="px-5 py-2.5 rounded-xl text-xs font-bold bg-white/80 dark:bg-slate-900/75 text-slate-800 dark:text-slate-100 border border-white/95 dark:border-white/15 backdrop-blur-xl hover:bg-white dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-sky-300 active:scale-[0.98] transition-all flex items-center gap-2 cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_4px_14px_rgba(15,23,42,0.06)]"
                 >
-                  <span>Edit in Planner</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <Mail className="w-3.5 h-3.5 text-blue-600 dark:text-sky-400" />
+                  <span>Email Roadmap</span>
                 </button>
               </div>
             ) : (
               <form 
                 onSubmit={handleSendEmail} 
-                className="flex items-center gap-2 bg-white/90 dark:bg-slate-900/90 p-1.5 rounded-full border border-blue-200/90 dark:border-white/15 shadow-md backdrop-blur-xl max-w-lg transition-all animate-fadeIn"
+                className="flex items-center gap-2 bg-white/90 dark:bg-slate-900/90 p-1.5 rounded-xl border border-blue-200/90 dark:border-white/15 shadow-md backdrop-blur-xl max-w-lg transition-all animate-fadeIn"
               >
                 <div className="pl-3 text-slate-400">
-                  <Mail className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                  <Mail className="w-4 h-4 text-blue-600 dark:text-sky-400" />
                 </div>
                 <input
                   type="email"
@@ -137,7 +139,7 @@ export default function RoadmapHeroBanner({ itinerary, onPlanTrip, onOpenEmailMo
                 <button
                   type="submit"
                   disabled={isSending}
-                  className="px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs shrink-0"
+                  className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs shrink-0"
                 >
                   {isSending ? (
                     <>
@@ -146,14 +148,15 @@ export default function RoadmapHeroBanner({ itinerary, onPlanTrip, onOpenEmailMo
                     </>
                   ) : (
                     <>
-                      <span>Send Roadmap ✈</span>
+                      <Send className="w-3 h-3" />
+                      <span>Send</span>
                     </>
                   )}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowEmailInput(false)}
-                  className="p-1.5 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer mr-1"
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer mr-1"
                   title="Cancel"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -164,39 +167,37 @@ export default function RoadmapHeroBanner({ itinerary, onPlanTrip, onOpenEmailMo
 
         </div>
 
-        {/* ======================================================= */}
-        {/* RIGHT COLUMN (40% / 5 Cols): Visual Showcase Photo Frame */}
-        {/* ======================================================= */}
-        <div className="lg:col-span-5 h-[340px] sm:h-[380px] lg:h-[400px] w-full rounded-[32px] overflow-hidden relative group shadow-md border border-slate-200/70 bg-slate-900">
+        {/* RIGHT COLUMN (5 Cols): Sharp Editorial Photo Frame */}
+        <div className="lg:col-span-5 h-[320px] sm:h-[360px] lg:h-[380px] w-full rounded-2xl overflow-hidden relative group shadow-[0_20px_50px_rgba(15,23,42,0.14)] border border-white/80 dark:border-white/15 bg-slate-900">
           {!imgError ? (
             <img
               src={heroImageUrl}
               alt={itinerary?.tripTitle || 'Destination Showcase'}
               onError={() => setImgError(true)}
               decoding="async"
-              className="w-full h-full object-cover object-center filter brightness-[0.92] group-hover:scale-[1.02] transition-transform duration-700"
+              className="w-full h-full object-cover object-center filter brightness-[0.94] group-hover:scale-[1.03] transition-transform duration-700"
             />
           ) : (
             <img
               src={resolveDestinationFallbackPhoto(itinerary?.destination || itinerary?.tripTitle)}
               alt={itinerary?.tripTitle || 'Destination Showcase'}
               decoding="async"
-              className="w-full h-full object-cover object-center filter brightness-[0.92]"
+              className="w-full h-full object-cover object-center filter brightness-[0.94]"
             />
           )}
 
-          {/* Subtle Scrim for pill contrast */}
+          {/* Crisp Dark Scrim for Badge Legibility */}
           <div 
             className="absolute inset-0 pointer-events-none"
             style={{
-              background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.05) 0%, rgba(15, 23, 42, 0.15) 60%, rgba(15, 23, 42, 0.75) 100%)',
+              background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.04) 0%, rgba(15, 23, 42, 0.12) 55%, rgba(15, 23, 42, 0.72) 100%)',
             }}
           />
 
-          {/* Floating Frosted-Glass Location Pill (Bottom Left) */}
-          <div className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider bg-white/85 dark:bg-slate-900/85 backdrop-blur-md text-slate-900 dark:text-slate-100 border border-white/80 dark:border-white/15 shadow-md">
-            <MapPin className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-            <span>TOKYO • SHINJUKU & SHIBUYA</span>
+          {/* Dynamic Frosted Destination Tag */}
+          <div className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-[0.12em] bg-white/88 dark:bg-slate-950/80 backdrop-blur-xl text-slate-900 dark:text-white border border-white/80 dark:border-white/15 shadow-lg">
+            <MapPin className="w-3.5 h-3.5 text-blue-600 dark:text-sky-400" />
+            <span>{displayDest}</span>
           </div>
         </div>
 
