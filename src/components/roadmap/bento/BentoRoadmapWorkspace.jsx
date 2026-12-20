@@ -246,28 +246,28 @@ export default function BentoRoadmapWorkspace({
   };
 
   return (
-    <div className="w-full max-w-[1400px] mx-auto select-none">
+    <div className="w-full max-w-[1400px] mx-auto lg:h-full min-h-0 flex flex-col select-none">
       {/* ========================================================= */}
-      {/* CLEAN TRANSPARENT CHROMIC GLASS BENTO SHELL (NO NAVBAR)   */}
+      {/* SINGLE-VIEWPORT CHROMIC GLASS BENTO SHELL (NO SCROLL)     */}
       {/* Pairs directly with Waypoint's existing header navbar     */}
       {/* ========================================================= */}
       <div
-        className="relative rounded-[30px] p-3.5 sm:p-4 lg:p-5 overflow-hidden
-          bg-white/40 dark:bg-slate-900/35 backdrop-blur-2xl
-          border border-white/80 dark:border-white/15
-          shadow-[0_18px_48px_-14px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.92)]
-          dark:shadow-[0_20px_52px_-14px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.12)]"
+        className="relative flex-1 min-h-0 rounded-[28px] p-2.5 sm:p-3 lg:p-3.5 overflow-hidden flex flex-col
+          bg-white/44 dark:bg-slate-900/36 backdrop-blur-2xl
+          border border-white/85 dark:border-white/15
+          shadow-[0_16px_42px_-14px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.92)]
+          dark:shadow-[0_20px_48px_-14px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.12)]"
       >
-        <div className="relative z-10 flex flex-col gap-3.5 lg:gap-4">
+        <div className="relative z-10 flex-1 min-h-0 grid grid-cols-1 lg:grid-rows-[minmax(0,0.94fr)_minmax(0,1.06fr)] gap-2.5 lg:gap-3">
           {/* ======================================================= */}
           {/* ROW 1: ACTIVE TRIP | ITINERARY TIMELINE | TICKET DECK   */}
           {/* ======================================================= */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[0.95fr_1.65fr_1.35fr] gap-3.5 lg:gap-4 lg:min-h-[286px]">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[0.95fr_1.65fr_1.35fr] gap-2.5 lg:gap-3 min-h-0 h-full">
             {/* CARD 1: Active Trip Hero Portrait Card */}
             <div
-              className="relative h-full min-h-[280px] rounded-[28px] overflow-hidden group
-                border border-white/90 dark:border-white/15 bg-slate-950
-                shadow-[0_14px_34px_-10px_rgba(15,23,42,0.18),inset_0_1px_1px_rgba(255,255,255,0.75)]"
+              className="relative h-full min-h-[220px] lg:min-h-0 rounded-[24px] overflow-hidden group
+                border border-white/85 dark:border-white/15 bg-slate-950
+                shadow-[0_12px_28px_-10px_rgba(15,23,42,0.18),inset_0_1px_1px_rgba(255,255,255,0.7)]"
             >
               <img
                 src={heroImageUrl}
@@ -355,35 +355,35 @@ export default function BentoRoadmapWorkspace({
               </div>
             </div>
 
-            {/* CARD 2: Itinerary Timeline (Horizontal Swimlanes) */}
+            {/* CARD 2: Itinerary Timeline (Airy Horizontal Swimlanes) */}
             <div
-              className="relative h-full min-h-[280px] rounded-[28px] p-4 sm:p-5 flex flex-col justify-between overflow-hidden
-                bg-white/82 dark:bg-slate-900/75 backdrop-blur-2xl
-                border border-white/95 dark:border-white/15
-                shadow-[0_14px_34px_-10px_rgba(15,23,42,0.08),inset_0_1px_1px_rgba(255,255,255,0.95)]
-                dark:shadow-[0_16px_38px_-10px_rgba(0,0,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.1)]"
+              className="relative h-full min-h-[220px] lg:min-h-0 rounded-[24px] p-4 sm:p-[18px] flex flex-col justify-between overflow-hidden
+                bg-white/64 dark:bg-slate-900/56 backdrop-blur-2xl
+                border border-white/85 dark:border-white/15
+                shadow-[0_10px_28px_-10px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.92)]
+                dark:shadow-[0_14px_32px_-10px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.10)]"
             >
               {/* Header */}
-              <div className="flex items-start justify-between gap-2">
-                <div>
+              <div className="flex items-start justify-between gap-2 shrink-0">
+                <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
-                    <h3 className="text-sm font-extrabold text-slate-900 dark:text-white m-0">
+                    <Calendar className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+                    <h3 className="text-[13px] font-extrabold text-slate-900 dark:text-white m-0 leading-none">
                       Itinerary Timeline
                     </h3>
                   </div>
-                  <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 m-0 mt-1 truncate max-w-[300px]">
-                    {daysCount}-Day Balanced Flow · {selectedFlight?.route || `${itinerary?.origin || 'Origin'} → ${destinationLabel}`}
+                  <p className="text-[10.5px] font-medium text-slate-500 dark:text-slate-400 m-0 mt-1 truncate max-w-[300px]">
+                    {daysCount}-Day Flow · {selectedFlight?.route?.split('→').map((p) => p.trim()).filter((_, i, a) => i === 0 || i === a.length - 1).join(' → ') || `${itinerary?.origin || 'Origin'} → ${destinationLabel}`}
                   </p>
                 </div>
 
-                <span className="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-slate-100/90 dark:bg-white/10 text-slate-600 dark:text-slate-200 border border-white/80 dark:border-white/10 shrink-0">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100/90 dark:bg-white/10 text-slate-600 dark:text-slate-200 border border-white/80 dark:border-white/10 shrink-0">
                   Day 1–{Math.min(4, daysCount)}
                 </span>
               </div>
 
               {/* Day Column Header Selector */}
-              <div className="grid grid-cols-4 gap-2 pt-3 border-b border-slate-100 dark:border-white/10 pb-2">
+              <div className="grid grid-cols-4 gap-2 pt-2.5 border-b border-slate-100 dark:border-white/10 pb-1.5 shrink-0">
                 {daysList.slice(0, 4).map((d) => {
                   const isActive = selectedDay === d.day;
                   return (
@@ -391,7 +391,7 @@ export default function BentoRoadmapWorkspace({
                       key={d.day}
                       type="button"
                       onClick={() => handleSelectDay(d.day)}
-                      className={`text-left text-[11.5px] font-bold cursor-pointer transition-colors ${
+                      className={`text-left text-[11px] font-bold cursor-pointer transition-colors ${
                         isActive
                           ? 'text-blue-600 dark:text-blue-400'
                           : 'text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200'
@@ -403,22 +403,21 @@ export default function BentoRoadmapWorkspace({
                 })}
               </div>
 
-              {/* Horizontal Swimlane Event Pills */}
-              <div className="relative flex-1 flex flex-col justify-center gap-2.5 pt-2">
+              {/* Horizontal Swimlane Event Pills (Generous Bottom Breathing Room) */}
+              <div className="relative flex-1 min-h-0 flex flex-col justify-evenly py-1.5">
                 {/* Subtle vertical column dashed guides */}
                 <div className="pointer-events-none absolute inset-0 grid grid-cols-4">
                   {[0, 1, 2, 3].map((col) => (
                     <div
                       key={col}
-                      className={col > 0 ? 'border-l border-dashed border-slate-200/80 dark:border-white/10' : ''}
+                      className={col > 0 ? 'border-l border-dashed border-slate-200/75 dark:border-white/10' : ''}
                     />
                   ))}
                 </div>
 
                 {timelineEvents.map((ev, idx) => {
                   const tone = toneClasses[ev.tone] || toneClasses.cobalt;
-                  // Gently stagger columns like a real Gantt/swimlane timeline
-                  const offsetPct = [0, 22, 42, 54][idx] ?? 0;
+                  const offsetPct = [0, 16, 32, 48][idx] ?? 0;
                   return (
                     <button
                       key={ev.id}
@@ -432,21 +431,21 @@ export default function BentoRoadmapWorkspace({
                         }
                       }}
                       style={{ marginLeft: `${offsetPct}%` }}
-                      className={`relative z-10 w-[56%] max-w-[235px] px-3 py-2 rounded-2xl border flex items-center justify-between gap-2 text-left cursor-pointer
-                        shadow-[0_4px_12px_-4px_rgba(15,23,42,0.08)] hover:-translate-y-0.5 transition-all active:scale-[0.99] ${tone.wrap}`}
+                      className={`relative z-10 w-[50%] max-w-[216px] px-2.5 py-1 rounded-xl border flex items-center justify-between gap-2 text-left cursor-pointer
+                        shadow-[0_3px_10px_-4px_rgba(15,23,42,0.07)] hover:-translate-y-0.5 transition-all active:scale-[0.99] ${tone.wrap}`}
                     >
-                      <div className="min-w-0">
-                        <div className="text-[11px] font-bold text-slate-900 dark:text-white truncate">
+                      <div className="min-w-0 leading-tight">
+                        <div className="text-[10.5px] font-bold text-slate-900 dark:text-white truncate">
                           {ev.title}
                         </div>
-                        <div className={`text-[9.5px] font-semibold truncate ${tone.meta}`}>
+                        <div className={`text-[9px] font-semibold truncate ${tone.meta}`}>
                           {ev.meta}
                         </div>
                       </div>
                       <span
-                        className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-extrabold shrink-0 ${tone.dot}`}
+                        className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-extrabold shrink-0 ${tone.dot}`}
                       >
-                        {ev.badge === '★' ? <Star className="w-3 h-3 fill-current" /> : ev.badge}
+                        {ev.badge === '★' ? <Star className="w-2.5 h-2.5 fill-current" /> : ev.badge}
                       </span>
                     </button>
                   );
@@ -455,7 +454,7 @@ export default function BentoRoadmapWorkspace({
             </div>
 
             {/* CARD 3: Redesigned Apple-Wallet Ticket Deck */}
-            <div className="md:col-span-2 lg:col-span-1 h-full">
+            <div className="md:col-span-2 lg:col-span-1 h-full min-h-0">
               <BentoTicketDeckCard
                 itinerary={itinerary}
                 selectedFlight={selectedFlight}
@@ -471,15 +470,15 @@ export default function BentoRoadmapWorkspace({
           {/* ======================================================= */}
           {/* ROW 2: DAY SCHEDULE 3D DECK | GOOGLE MAPS & BUDGET      */}
           {/* ======================================================= */}
-          <div className="grid grid-cols-1 lg:grid-cols-[1.08fr_2.22fr] gap-3.5 lg:gap-4 lg:min-h-[308px]">
+          <div className="grid grid-cols-1 lg:grid-cols-[1.08fr_2.22fr] gap-2.5 lg:gap-3 min-h-0 h-full">
             {/* CARD 4: Day X Schedule — Signature 3D Perspective Deck */}
             <div
               onClick={() => setActiveModal('schedule')}
-              className="relative h-full min-h-[330px] rounded-[28px] p-4 sm:p-5 flex flex-col justify-between overflow-hidden group cursor-pointer
-                bg-white/82 dark:bg-slate-900/75 backdrop-blur-2xl
-                border border-white/95 dark:border-white/15
-                shadow-[0_14px_34px_-10px_rgba(15,23,42,0.08),inset_0_1px_1px_rgba(255,255,255,0.95)]
-                dark:shadow-[0_16px_38px_-10px_rgba(0,0,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.1)]"
+              className="relative h-full min-h-[240px] lg:min-h-0 rounded-[24px] p-3.5 sm:p-4 flex flex-col justify-between overflow-hidden group cursor-pointer
+                bg-white/62 dark:bg-slate-900/55 backdrop-blur-2xl
+                border border-white/85 dark:border-white/15
+                shadow-[0_10px_28px_-10px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.92)]
+                dark:shadow-[0_14px_32px_-10px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.10)]"
             >
               {/* Header */}
               <div className="relative z-10 flex items-center justify-between gap-2 pb-2">
@@ -502,7 +501,7 @@ export default function BentoRoadmapWorkspace({
               </div>
 
               {/* 3D Perspective Card Fan Stage */}
-              <div className="relative z-10 flex-1 min-h-[248px] [perspective:1200px] overflow-visible flex items-stretch mt-1">
+              <div className="relative z-10 flex-1 min-h-[190px] lg:min-h-0 [perspective:1200px] overflow-visible flex items-stretch mt-0.5">
                 {/* Front Hero Stop Card */}
                 <div
                   style={{ width: dayActivities.length > 1 ? '68%' : '100%' }}

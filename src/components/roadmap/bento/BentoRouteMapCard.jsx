@@ -92,10 +92,10 @@ export default function BentoRouteMapCard({
 
   return (
     <div
-      className="relative h-full min-h-[320px] rounded-[30px] overflow-hidden
-        border border-white/95 dark:border-white/15 bg-sky-50 dark:bg-slate-900
-        shadow-[0_16px_38px_-10px_rgba(15,23,42,0.14),inset_0_1px_1px_rgba(255,255,255,0.95)]
-        dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.1)]"
+      className="relative h-full min-h-[240px] lg:min-h-0 rounded-[24px] overflow-hidden
+        border border-white/85 dark:border-white/15 bg-sky-50 dark:bg-slate-900
+        shadow-[0_14px_32px_-10px_rgba(15,23,42,0.14),inset_0_1px_0_rgba(255,255,255,0.92)]
+        dark:shadow-[0_16px_36px_-10px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.1)]"
     >
       {/* Live Interactive Google Maps Embed (shifted up to crop native directions input box cleanly) */}
       <iframe

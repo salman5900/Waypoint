@@ -197,7 +197,7 @@ export default function App() {
     setActiveTab('roadmap');
   };
 
-  const isScrollable = activeTab === 'overview' || activeTab === 'roadmap' || activeTab === 'settings';
+  const isScrollable = activeTab === 'overview' || (activeTab === 'roadmap' && roadmapLayout === 'editorial') || activeTab === 'settings';
 
   // Listen passively to whichever container scrolls (container or window)
   useEffect(() => {
@@ -270,7 +270,7 @@ export default function App() {
           <main className={`relative z-10 w-full ${
             isScrollable 
               ? 'flex-1 pb-36 md:pb-0' 
-              : 'flex-1 flex flex-col items-center justify-start pb-36 md:pb-3 px-4 sm:px-6 pt-2 md:pt-4 md:overflow-hidden'
+              : 'flex-1 flex flex-col items-center justify-start pb-36 md:pb-6 px-4 sm:px-6 pt-1 md:pt-0 md:overflow-hidden'
           }`}>
             {activeTab === 'overview' && (
               <OverviewView 

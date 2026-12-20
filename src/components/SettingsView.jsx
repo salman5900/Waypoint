@@ -17,6 +17,7 @@ import {
   Compass
 } from 'lucide-react';
 import { message } from 'antd';
+import MobileSettingsView from './mobile/MobileSettingsView';
 
 export default function SettingsView({
   roadmapLayout = 'editorial',
@@ -148,7 +149,20 @@ export default function SettingsView({
   ];
 
   return (
-    <div className="w-full max-w-[1180px] mx-auto px-6 sm:px-8 py-8 sm:py-12 space-y-8 select-none text-slate-800 dark:text-slate-100 animate-fadeIn transition-colors duration-300">
+    <>
+      <MobileSettingsView
+        roadmapLayout={roadmapLayout}
+        onSelectLayout={handleSelectLayout}
+        currency={currency}
+        onSelectCurrency={handleSelectCurrency}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
+        onResetChecklist={handleResetChecklistAction}
+        onReloadSampleTrip={handleReloadSampleAction}
+        onClearTrip={handleClearTripAction}
+        onSwitchTab={onSwitchTab}
+      />
+      <div className="hidden md:block w-full max-w-[1180px] mx-auto px-6 sm:px-8 py-8 sm:py-12 space-y-8 select-none text-slate-800 dark:text-slate-100 animate-fadeIn transition-colors duration-300">
       
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-2 border-b border-slate-200/80 dark:border-white/10">
@@ -617,6 +631,7 @@ export default function SettingsView({
         </div>
       </div>
 
-    </div>
+      </div>
+    </>
   );
 }

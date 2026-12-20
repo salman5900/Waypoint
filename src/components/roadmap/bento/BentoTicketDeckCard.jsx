@@ -85,8 +85,8 @@ export default function BentoTicketDeckCard({
           onOpenTickets();
         }
       }}
-      className="bento-ticket-card group relative h-full min-h-[280px] rounded-[28px] p-4 sm:p-5 flex flex-col justify-between overflow-hidden cursor-pointer select-none
-        bg-white/62 dark:bg-slate-900/55 backdrop-blur-2xl
+      className="bento-ticket-card group relative h-full min-h-[220px] lg:min-h-0 rounded-[24px] p-3 sm:p-3.5 flex flex-col justify-between overflow-hidden cursor-pointer select-none
+        bg-white/66 dark:bg-slate-900/58 backdrop-blur-2xl
         border border-white/85 dark:border-white/15
         shadow-[0_10px_28px_-10px_rgba(15,23,42,0.10),inset_0_1px_0_rgba(255,255,255,0.92)]
         dark:shadow-[0_14px_32px_-10px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.10)]
@@ -116,10 +116,10 @@ export default function BentoTicketDeckCard({
       </div>
 
       {/* Clean Color-Blocked Stacked Passes Stage (No muddy glare shape) */}
-      <div className="relative z-10 flex-1 flex items-end justify-center pt-6 pb-2">
+      <div className="relative z-10 flex-1 min-h-0 flex items-end justify-center pt-5 pb-1">
         {/* Back Card: Deep Slate Hotel Stay Pass */}
         <div
-          className="absolute inset-x-4 top-1.5 h-24 rounded-[20px] overflow-hidden border border-slate-700/80 shadow-md
+          className="absolute inset-x-4 top-0.5 h-20 rounded-[18px] overflow-hidden border border-slate-700/80 shadow-md
             -rotate-[3.5deg] group-hover:-rotate-[5.5deg] group-hover:-translate-y-1 transition-transform duration-300"
         >
           {hotelImage ? (
@@ -149,7 +149,7 @@ export default function BentoTicketDeckCard({
           style={{
             background: 'linear-gradient(125deg, #0f172a 0%, #0c4a6e 55%, #0369a1 100%)',
           }}
-          className="absolute inset-x-2 top-5 h-24 rounded-[20px] border border-sky-300/50 shadow-md
+          className="absolute inset-x-2 top-3.5 h-20 rounded-[18px] border border-sky-300/50 shadow-md
             rotate-[2deg] group-hover:rotate-[3.8deg] group-hover:-translate-y-0.5 transition-transform duration-300 px-3.5 pt-2"
         >
           <div className="flex items-center justify-between gap-2 text-[9px] font-bold uppercase tracking-wider text-sky-100/90">
@@ -172,9 +172,9 @@ export default function BentoTicketDeckCard({
             shadow-[0_14px_30px_-8px_rgba(37,99,235,0.18),inset_0_1px_1px_rgba(255,255,255,1)]
             dark:shadow-[0_16px_34px_-8px_rgba(0,0,0,0.55)]"
         >
-          {/* Gradient Header Strip */}
+          {/* Header Strip */}
           <div
-            className="px-3.5 py-2.5 flex items-center justify-between gap-2 text-white"
+            className="px-3.5 py-2 flex items-center justify-between gap-2 text-white"
             style={{ background: 'linear-gradient(135deg, #2563eb 0%, #0284c7 100%)' }}
           >
             <div className="flex items-center gap-1.5 min-w-0">
@@ -190,7 +190,7 @@ export default function BentoTicketDeckCard({
           </div>
 
           {/* Bookend Airport Codes & Trajectory */}
-          <div className="px-4 pt-3 pb-2.5 flex items-center justify-between gap-2">
+          <div className="px-4 pt-2 pb-2 flex items-center justify-between gap-2">
             <div className="text-left shrink-0">
               <div className="text-2xl sm:text-[26px] font-extrabold font-mono text-slate-900 dark:text-white leading-none tracking-tight">
                 {origin.code}
@@ -230,7 +230,7 @@ export default function BentoTicketDeckCard({
           </div>
 
           {/* Bottom Stub: Fare + Status + Barcode */}
-          <div className="px-4 py-2.5 flex items-center justify-between gap-2">
+          <div className="px-4 py-2 flex items-center justify-between gap-2">
             <div className="flex items-center gap-4 min-w-0">
               <div>
                 <div className="text-[8px] font-bold uppercase tracking-wider text-slate-400">
