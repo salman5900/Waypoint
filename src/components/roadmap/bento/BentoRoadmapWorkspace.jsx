@@ -311,7 +311,11 @@ export default function BentoRoadmapWorkspace({
                     e.currentTarget.src = resolveDestinationFallbackPhoto(slide.label || destinationLabel);
                   }}
                   decoding="async"
-                  className={`absolute inset-0 w-full h-full object-cover transition-[opacity,transform] duration-700 ease-out group-hover:scale-105 ${
+                  style={{
+                    transition:
+                      'opacity 700ms cubic-bezier(0.22, 1, 0.36, 1), scale 700ms cubic-bezier(0.22, 1, 0.36, 1), transform 700ms cubic-bezier(0.22, 1, 0.36, 1)',
+                  }}
+                  className={`absolute inset-0 w-full h-full object-cover will-change-[opacity,scale] group-hover:scale-105 ${
                     idx === heroSlideIndex % heroSlides.length ? 'opacity-100' : 'opacity-0 pointer-events-none'
                   }`}
                 />
@@ -611,7 +615,7 @@ export default function BentoRoadmapWorkspace({
                         onError={(e) => {
                           e.currentTarget.src = resolveActivityFallback(currentActivity, destinationLabel);
                         }}
-                        className="absolute inset-0 w-full h-full object-cover filter brightness-[0.8] group-hover/hero:scale-105 transition-transform duration-700"
+                        className="absolute inset-0 w-full h-full object-cover filter brightness-[0.8] will-change-[scale,transform] group-hover/hero:scale-105 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
                       />
                       <div
                         className="absolute inset-0 pointer-events-none"
