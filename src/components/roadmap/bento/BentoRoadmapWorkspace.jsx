@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import {
   Plane,
   Hotel,
@@ -26,7 +26,7 @@ import BentoTicketDeckCard from './BentoTicketDeckCard';
 import BentoRouteMapCard from './BentoRouteMapCard';
 import { emailRoadmap } from '../../../services/tripApi';
 import {
-  resolveDestinationHeroSlides,
+  resolveOriginDestinationHeroSlides,
   resolveActivityPhoto,
   resolveRestaurantPhoto,
   resolveDestinationFallbackPhoto,
@@ -54,12 +54,14 @@ export default function BentoRoadmapWorkspace({
   checklist = [],
   onToggleChecklistItem,
   currency = 'USD',
+  theme = 'light',
   onOpenEmailModal,
   tripId,
 }) {
   const [selectedDay, setSelectedDay] = useState(1);
   const [activeModal, setActiveModal] = useState(null); // 'budget' | 'dining' | 'tickets' | 'checklist' | 'schedule' | null
   const [activeActivityIndex, setActiveActivityIndex] = useState(0);
+  const [heroSlideIndex, setHeroSlideIndex] = useState(0);
   const [flippedModalCards, setFlippedModalCards] = useState({});
   const [isPlaceCardFlipped, setIsPlaceCardFlipped] = useState(false);
 
@@ -68,11 +70,29 @@ export default function BentoRoadmapWorkspace({
   const [email, setEmail] = useState('');
   const [isSending, setIsSending] = useState(false);
 
-  const heroImageUrl =
-    (Array.isArray(itinerary?.heroImages) && itinerary.heroImages[0]) ||
-    itinerary?.heroImage ||
-    resolveDestinationHeroSlides(itinerary, itinerary?.destination)?.[0]?.url ||
-    resolveDestinationFallbackPhoto(itinerary?.destination || itinerary?.tripTitle);
+  // Origin → Destination hero gallery (1–2 origin photos, then 1–2 destination photos)
+  const heroSlides = useMemo(
+    () => resolveOriginDestinationHeroSlides(itinerary, itinerary?.destination, itinerary?.origin),
+    [itinerary]
+  );
+
+  useEffect(() => {
+    setHeroSlideIndex(0);
+  }, [itinerary?.tripTitle, itinerary?.destination]);
+
+  useEffect(() => {
+    if (heroSlides.length <= 1) return undefined;
+    const timer = setInterval(() => {
+      setHeroSlideIndex((prev) => (prev + 1) % heroSlides.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [heroSlides.length]);
+
+  const activeHeroSlide = heroSlides[heroSlideIndex % Math.max(1, heroSlides.length)] || {
+    url: resolveDestinationFallbackPhoto(itinerary?.destination || itinerary?.tripTitle),
+    label: itinerary?.destination || 'Destination',
+    type: 'destination',
+  };
 
   const formatCurrency = useCallback(
     (val) => {
@@ -150,40 +170,51 @@ export default function BentoRoadmapWorkspace({
     return words.join(' ');
   };
 
-  // Build dynamic swimlane events from real itinerary days (up to 4 visual slots)
+  // Build chronological itinerary rows for the currently SELECTED day
+  const isLastDay = selectedDay === daysCount;
   const timelineEvents = useMemo(() => {
-    const visibleDays = daysList.slice(0, 4);
     const items = [];
-    visibleDays.forEach((d, colIdx) => {
-      const firstAct = d.activities?.[0];
-      if (firstAct) {
-        items.push({
-          id: `act-${d.day}`,
-          day: d.day,
-          colIdx,
-          title: shortenLabel(firstAct.title, 3),
-          meta: `${firstAct.time || 'Morning'} · ${firstAct.estimatedCost > 0 ? formatCurrency(firstAct.estimatedCost) : 'Free'}`,
-          badge: String(d.day),
-          tone: colIdx === 0 ? 'cobalt' : colIdx === 1 ? 'sky' : colIdx === 2 ? 'indigo' : 'sky',
-          type: 'activity',
-        });
-      }
-      if (colIdx === 1 && d.restaurantPicks?.[0]) {
-        const pick = d.restaurantPicks[0];
-        items.push({
-          id: `din-${d.day}`,
-          day: d.day,
-          colIdx: 1,
-          title: pick.name,
-          meta: `Dining · ★ 4.9`,
-          badge: '★',
-          tone: 'amber',
-          type: 'dining',
-        });
-      }
+    dayActivities.slice(0, isLastDay ? 3 : 3).forEach((act, idx) => {
+      items.push({
+        id: `d${selectedDay}-act-${idx}`,
+        day: selectedDay,
+        activityIndex: idx,
+        title: shortenLabel(act.title, 4),
+        meta: `${act.time || 'Scheduled'} · ${act.estimatedCost > 0 ? formatCurrency(act.estimatedCost) : 'Free'}`,
+        badge: String(idx + 1),
+        tone: idx === 0 ? 'cobalt' : idx === 1 ? 'sky' : 'indigo',
+        type: 'activity',
+      });
     });
+
+    if (isLastDay) {
+      const routeParts = (selectedFlight?.route || '').split('→').map((p) => p.trim()).filter(Boolean);
+      const returnFrom = routeParts.length > 1 ? routeParts[routeParts.length - 1] : destinationLabel;
+      const returnTo = routeParts.length > 1 ? routeParts[0] : (itinerary?.origin || 'Home');
+      items.push({
+        id: `d${selectedDay}-return-flight`,
+        day: selectedDay,
+        title: `Return Flight: ${returnFrom} → ${returnTo}`,
+        meta: 'Click to view return ticket options',
+        badge: '✈',
+        tone: 'amber',
+        type: 'return_flight',
+      });
+    } else if (activeDayPlan?.restaurantPicks?.[0]) {
+      const pick = activeDayPlan.restaurantPicks[0];
+      items.push({
+        id: `d${selectedDay}-din-0`,
+        day: selectedDay,
+        title: pick.name,
+        meta: `Dining · ${pick.cuisine || pick.priceRange || 'Curated Pick'}`,
+        badge: '★',
+        tone: 'amber',
+        type: 'dining',
+      });
+    }
+
     return items.slice(0, 4);
-  }, [daysList, formatCurrency]);
+  }, [dayActivities, selectedDay, isLastDay, activeDayPlan, selectedFlight, destinationLabel, itinerary?.origin, formatCurrency]);
 
   const getCategoryMeta = (cat) => {
     switch (cat) {
@@ -263,21 +294,28 @@ export default function BentoRoadmapWorkspace({
           {/* ROW 1: ACTIVE TRIP | ITINERARY TIMELINE | TICKET DECK   */}
           {/* ======================================================= */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[0.95fr_1.65fr_1.35fr] gap-2.5 lg:gap-3 min-h-0 h-full">
-            {/* CARD 1: Active Trip Hero Portrait Card */}
+            {/* CARD 1: Active Trip Hero Portrait Slideshow (Origin → Destination) */}
             <div
-              className="relative h-full min-h-[220px] lg:min-h-0 rounded-[24px] overflow-hidden group
+              onClick={() => heroSlides.length > 1 && setHeroSlideIndex((prev) => (prev + 1) % heroSlides.length)}
+              className={`relative h-full min-h-[220px] lg:min-h-0 rounded-[24px] overflow-hidden group
                 border border-white/85 dark:border-white/15 bg-slate-950
-                shadow-[0_12px_28px_-10px_rgba(15,23,42,0.18),inset_0_1px_1px_rgba(255,255,255,0.7)]"
+                shadow-[0_12px_28px_-10px_rgba(15,23,42,0.18),inset_0_1px_1px_rgba(255,255,255,0.7)]
+                ${heroSlides.length > 1 ? 'cursor-pointer' : ''}`}
             >
-              <img
-                src={heroImageUrl}
-                alt={destinationLabel}
-                onError={(e) => {
-                  e.currentTarget.src = resolveDestinationFallbackPhoto(destinationLabel);
-                }}
-                decoding="async"
-                className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-              />
+              {heroSlides.map((slide, idx) => (
+                <img
+                  key={`${slide.url}-${idx}`}
+                  src={slide.url}
+                  alt={slide.title || slide.label || destinationLabel}
+                  onError={(e) => {
+                    e.currentTarget.src = resolveDestinationFallbackPhoto(slide.label || destinationLabel);
+                  }}
+                  decoding="async"
+                  className={`absolute inset-0 w-full h-full object-cover transition-[opacity,transform] duration-700 ease-out group-hover:scale-105 ${
+                    idx === heroSlideIndex % heroSlides.length ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                  }`}
+                />
+              ))}
               <div
                 className="absolute inset-0 pointer-events-none"
                 style={{
@@ -286,14 +324,20 @@ export default function BentoRoadmapWorkspace({
                 }}
               />
 
-              {/* Top Overlay: Active Badge + Quick Email/Edit Icons */}
+              {/* Top Overlay: Origin/Destination Slide Badge + Quick Email/Edit Icons */}
               <div className="relative z-10 p-3.5 flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/22 backdrop-blur-md border border-white/35 text-[10.5px] font-semibold text-white">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                  Active Trip
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/22 backdrop-blur-md border border-white/35 text-[10.5px] font-semibold text-white whitespace-nowrap max-w-[140px] truncate">
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full shrink-0 animate-pulse ${
+                      activeHeroSlide.type === 'origin' ? 'bg-sky-300' : 'bg-amber-400'
+                    }`}
+                  />
+                  <span className="truncate">
+                    {(activeHeroSlide.label || 'Active Trip').split(':')[0].split(',')[0].trim()}
+                  </span>
                 </span>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
                   <button
                     type="button"
                     onClick={() => (onOpenEmailModal ? onOpenEmailModal() : setShowEmailInput((v) => !v))}
@@ -344,14 +388,38 @@ export default function BentoRoadmapWorkspace({
                 </form>
               )}
 
-              {/* Bottom Overlay Title & Budget */}
+              {/* Bottom Overlay Title, Budget & Origin→Destination Slide Dots */}
               <div className="absolute inset-x-4 bottom-4 z-10">
                 <h2 className="text-xl font-extrabold text-white uppercase tracking-wide leading-tight m-0 drop-shadow-sm">
                   {destinationLabel}
                 </h2>
-                <p className="text-xs font-semibold text-amber-200 m-0 mt-1">
-                  {daysCount} Days · {formatCurrency(totalCalculated)} Est.
-                </p>
+                <div className="flex items-center justify-between gap-2 mt-1">
+                  <p className="text-xs font-semibold text-amber-200 m-0">
+                    {daysCount} Days · {formatCurrency(totalCalculated)} Est.
+                  </p>
+                  {heroSlides.length > 1 && (
+                    <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                      {heroSlides.map((slide, idx) => {
+                        const isActive = idx === heroSlideIndex % heroSlides.length;
+                        return (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => setHeroSlideIndex(idx)}
+                            aria-label={`View ${slide.type} photo ${idx + 1}`}
+                            className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                              isActive
+                                ? slide.type === 'origin'
+                                  ? 'w-4 bg-sky-300'
+                                  : 'w-4 bg-amber-300'
+                                : 'w-1.5 bg-white/45 hover:bg-white/75'
+                            }`}
+                          />
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -377,8 +445,8 @@ export default function BentoRoadmapWorkspace({
                   </p>
                 </div>
 
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100/90 dark:bg-white/10 text-slate-600 dark:text-slate-200 border border-white/80 dark:border-white/10 shrink-0">
-                  Day 1–{Math.min(4, daysCount)}
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50/90 dark:bg-blue-950/60 text-blue-700 dark:text-sky-300 border border-blue-200/80 dark:border-blue-700/50 shrink-0 tabular-nums">
+                  Day {selectedDay} of {daysCount}
                 </span>
               </div>
 
@@ -417,22 +485,27 @@ export default function BentoRoadmapWorkspace({
 
                 {timelineEvents.map((ev, idx) => {
                   const tone = toneClasses[ev.tone] || toneClasses.cobalt;
-                  const offsetPct = [0, 16, 32, 48][idx] ?? 0;
+                  const isFocused = ev.type === 'activity' && ev.activityIndex === activeActivityIndex;
+                  const offsetPct = [0, 12, 24, 36][idx] ?? 0;
                   return (
                     <button
                       key={ev.id}
                       type="button"
                       onClick={() => {
                         if (ev.type === 'dining') {
-                          handleSelectDay(ev.day);
                           setActiveModal('dining');
-                        } else {
-                          handleSelectDay(ev.day);
+                        } else if (ev.type === 'return_flight') {
+                          setActiveModal('return_flight');
+                        } else if (typeof ev.activityIndex === 'number') {
+                          setActiveActivityIndex(ev.activityIndex);
+                          setIsPlaceCardFlipped(false);
                         }
                       }}
                       style={{ marginLeft: `${offsetPct}%` }}
-                      className={`relative z-10 w-[50%] max-w-[216px] px-2.5 py-1 rounded-xl border flex items-center justify-between gap-2 text-left cursor-pointer
-                        shadow-[0_3px_10px_-4px_rgba(15,23,42,0.07)] hover:-translate-y-0.5 transition-all active:scale-[0.99] ${tone.wrap}`}
+                      className={`relative z-10 w-[62%] max-w-[260px] px-2.5 py-1.5 rounded-xl border flex items-center justify-between gap-2 text-left cursor-pointer
+                        shadow-[0_3px_10px_-4px_rgba(15,23,42,0.07)] hover:-translate-y-0.5 transition-all active:scale-[0.99] ${tone.wrap} ${
+                          isFocused ? 'ring-2 ring-blue-500/40 dark:ring-sky-400/50' : ''
+                        }`}
                     >
                       <div className="min-w-0 leading-tight">
                         <div className="text-[10.5px] font-bold text-slate-900 dark:text-white truncate">
@@ -445,7 +518,13 @@ export default function BentoRoadmapWorkspace({
                       <span
                         className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-extrabold shrink-0 ${tone.dot}`}
                       >
-                        {ev.badge === '★' ? <Star className="w-2.5 h-2.5 fill-current" /> : ev.badge}
+                        {ev.badge === '★' ? (
+                          <Star className="w-2.5 h-2.5 fill-current" />
+                        ) : ev.badge === '✈' ? (
+                          <Plane className="w-2.5 h-2.5" />
+                        ) : (
+                          ev.badge
+                        )}
                       </span>
                     </button>
                   );
@@ -527,7 +606,7 @@ export default function BentoRoadmapWorkspace({
                       }`}
                     >
                       <img
-                        src={resolveActivityPhoto(currentActivity, destinationLabel)}
+                        src={resolveActivityPhoto(currentActivity, destinationLabel, activeActivityIndex)}
                         alt={currentActivity?.title || 'Scheduled stop'}
                         onError={(e) => {
                           e.currentTarget.src = resolveActivityFallback(currentActivity, destinationLabel);
@@ -683,7 +762,7 @@ export default function BentoRoadmapWorkspace({
                           title={`Switch to Stop 0${item.index + 1}: ${item.act.title}`}
                         >
                           <img
-                            src={resolveActivityPhoto(item.act, destinationLabel)}
+                            src={resolveActivityPhoto(item.act, destinationLabel, item.idx)}
                             alt={item.act.title}
                             onError={(e) => {
                               e.currentTarget.src = resolveActivityFallback(item.act, destinationLabel);
@@ -706,12 +785,17 @@ export default function BentoRoadmapWorkspace({
               </div>
             </div>
 
-            {/* CARD 5: Live Google Maps Routing & Budget Overview */}
+            {/* CARD 5: Interactive Leaflet Route Map & Live Per-Day Distance */}
             <BentoRouteMapCard
               destination={destinationLabel}
               selectedDay={selectedDay}
               dayActivities={dayActivities}
               activeActivityIndex={activeActivityIndex}
+              onSelectActivity={(idx) => {
+                setActiveActivityIndex(idx);
+                setIsPlaceCardFlipped(false);
+              }}
+              dayTotalDistanceKm={activeDayPlan?.totalDistanceKm}
               daysCount={daysCount}
               totalStops={totalStops}
               completedChecklistCount={completedChecklistCount}
@@ -726,6 +810,7 @@ export default function BentoRoadmapWorkspace({
               pFood={pFood}
               pTransit={pTransit}
               formatCurrency={formatCurrency}
+              theme={theme}
               onOpenBudget={() => setActiveModal('budget')}
               onOpenChecklist={() => setActiveModal('checklist')}
               onOpenDining={() => setActiveModal('dining')}
@@ -954,7 +1039,7 @@ export default function BentoRoadmapWorkspace({
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {d.restaurantPicks?.map((r, rIdx) => {
-                  const photoUrl = resolveRestaurantPhoto(r);
+                  const photoUrl = resolveRestaurantPhoto(r, d.day * 4 + rIdx);
                   const mapLink =
                     r.mapUrl ||
                     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${r.name} ${destinationLabel}`)}`;
@@ -1083,7 +1168,7 @@ export default function BentoRoadmapWorkspace({
         <div className="space-y-4">
           {dayActivities.map((act, idx) => {
             const meta = getCategoryMeta(act.category);
-            const photoUrl = resolveActivityPhoto(act, destinationLabel);
+            const photoUrl = resolveActivityPhoto(act, destinationLabel, idx);
             return (
               <div
                 key={idx}
@@ -1143,6 +1228,80 @@ export default function BentoRoadmapWorkspace({
               </div>
             );
           })}
+        </div>
+      </BentoDetailModal>
+
+      {/* 6. RETURN FLIGHT TICKET PICKER MODAL (Triggered from Last Day Itinerary) */}
+      <BentoDetailModal
+        isOpen={activeModal === 'return_flight'}
+        onClose={() => setActiveModal(null)}
+        title="Return Flight Options"
+        subtitle="Compare return journeys for your final day and open direct booking links."
+        badge={`Day ${daysCount} Return`}
+      >
+        <div className="space-y-3.5">
+          {((Array.isArray(itinerary?.returnFlightOptions) && itinerary.returnFlightOptions.length > 0)
+            ? itinerary.returnFlightOptions
+            : (itinerary?.flightOptions || []).map((f) => {
+                const parts = (f.route || '').split('→').map((p) => p.trim()).filter(Boolean);
+                const reversedRoute = parts.length > 1 ? [...parts].reverse().join(' → ') : `${destinationLabel} → ${itinerary?.origin || 'Home'}`;
+                const originCode = parts.length > 1 ? parts[parts.length - 1] : 'DST';
+                const destCode = parts.length > 1 ? parts[0] : 'ORG';
+                return {
+                  ...f,
+                  route: reversedRoute,
+                  originCode,
+                  destinationCode: destCode,
+                  bookingSearchUrl:
+                    f.returnBookingUrl ||
+                    `https://www.google.com/travel/flights?q=${encodeURIComponent(`flights from ${originCode} to ${destCode}`)}`,
+                };
+              })
+          ).map((ret, idx) => (
+            <div
+              key={idx}
+              className="p-4 rounded-2xl bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-white/10 shadow-xs hover:border-blue-400/50 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            >
+              <div className="space-y-1 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1.5 text-sm font-extrabold text-slate-900 dark:text-white">
+                    <Plane className="w-4 h-4 text-blue-600 dark:text-sky-400" />
+                    {ret.airline}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-sky-300 border border-blue-200/80 dark:border-blue-700/50">
+                    {ret.stops || 'Direct / 1 Stop'}
+                  </span>
+                </div>
+                <div className="text-xs font-mono font-bold text-slate-700 dark:text-slate-200">
+                  {ret.route} · {ret.duration || 'Scheduled'}
+                </div>
+                {ret.tip && (
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 m-0">
+                    {ret.tip}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                <div className="text-left sm:text-right">
+                  <div className="text-lg font-extrabold text-slate-900 dark:text-white font-mono tabular-nums">
+                    {formatCurrency(ret.estimatedPrice)}
+                  </div>
+                  <div className="text-[10px] text-slate-400 font-semibold">est. return fare</div>
+                </div>
+                <a
+                  href={ret.bookingSearchUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3.5 py-2 rounded-xl text-xs font-bold text-white flex items-center gap-1.5 shadow-sm hover:brightness-105 transition-all"
+                  style={{ background: 'linear-gradient(135deg, #2563eb 0%, #0284c7 100%)' }}
+                >
+                  <span>Book</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            </div>
+          ))}
         </div>
       </BentoDetailModal>
     </div>

@@ -95,7 +95,7 @@ export default function MobileTopBar({ setActiveTab }) {
                 Signed in as
               </span>
               <span className="text-xs font-extrabold text-slate-900 dark:text-white truncate block">
-                @{user?.username}
+                {user?.username}
               </span>
             </div>
 

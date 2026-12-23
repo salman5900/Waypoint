@@ -100,7 +100,7 @@ export default function SavedTripsModal({ onSelectTrip, onPlanNewTrip }) {
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 m-0">
-                Logged in as <strong className="text-slate-700 dark:text-slate-300">@{user?.username}</strong>
+                Logged in as <strong className="text-slate-700 dark:text-slate-300">{user?.username}</strong>
               </p>
             </div>
           </div>

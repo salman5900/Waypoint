@@ -158,7 +158,7 @@ export default function EmailRoadmapModal({
               </div>
               {isAuthenticated && user?.email && (
                 <span className="text-[10px] text-slate-400 block pt-0.5">
-                  Autofilled from your signed-in account (@{user.username})
+                  Autofilled from your signed-in account ({user.username})
                 </span>
               )}
             </div>

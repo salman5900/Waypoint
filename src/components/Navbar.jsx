@@ -187,7 +187,7 @@ export default function Navbar({ activeTab, setActiveTab, isScrolled = false }) 
                 <div className="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px] font-black uppercase">
                   {user?.username?.[0] || 'U'}
                 </div>
-                <span className="hidden sm:inline-block truncate max-w-[100px]">@{user?.username}</span>
+                <span className="hidden sm:inline-block truncate max-w-[100px]">{user?.username}</span>
                 <ChevronDown className="w-3 h-3 text-slate-400" />
               </button>
 
@@ -196,7 +196,7 @@ export default function Navbar({ activeTab, setActiveTab, isScrolled = false }) 
                 <div className="absolute right-0 top-full mt-2 w-56 rounded-2xl p-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-slate-200/80 dark:border-white/10 shadow-2xl z-50 animate-fadeIn text-left">
                   <div className="px-3 py-2 border-b border-slate-100 dark:border-white/10">
                     <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">Signed in as</span>
-                    <span className="text-xs font-black text-slate-900 dark:text-white truncate block">@{user?.username}</span>
+                    <span className="text-xs font-black text-slate-900 dark:text-white truncate block">{user?.username}</span>
                     <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate block font-mono">{user?.email}</span>
                   </div>
 

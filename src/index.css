@@ -416,3 +416,11 @@ body.waypoint-modal-open header {
 .animate-ios-sheet {
   animation: iosSheetSlideUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
+
+/* Keep Leaflet route markers true-color while toning OpenStreetMap tiles */
+.waypoint-osm-map .leaflet-tile-pane {
+  filter: saturate(0.85) brightness(1.02);
+}
+.dark .waypoint-osm-map .leaflet-tile-pane {
+  filter: invert(0.92) hue-rotate(180deg) brightness(0.92) contrast(0.9);
+}
