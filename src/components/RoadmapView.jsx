@@ -42,8 +42,12 @@ export default function RoadmapView({
   });
   
   const tripId = tripData?.id || null;
-  const destination = tripData?.destination || itinerary?.destination || pendingTripParams?.destination || 'Destination';
-  const origin = tripData?.origin || itinerary?.origin || pendingTripParams?.origin || 'Origin';
+  const destination = isLoading
+    ? (pendingTripParams?.destination || tripData?.destination || itinerary?.destination || 'Destination')
+    : (tripData?.destination || itinerary?.destination || pendingTripParams?.destination || 'Destination');
+  const origin = isLoading
+    ? (pendingTripParams?.origin || tripData?.origin || itinerary?.origin || 'Origin')
+    : (tripData?.origin || itinerary?.origin || pendingTripParams?.origin || 'Origin');
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
 
   // Selection states driving live budget simulator and booking checklist
