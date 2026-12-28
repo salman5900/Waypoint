@@ -189,10 +189,10 @@ export default function MobileRoadmapView({
   const [origCode, destCode] = selectedFlight?.route ? selectedFlight.route.split('→').map(s => s.trim()) : ['SFO', destination.split(',')?.[0]?.trim() || 'HND'];
 
   return (
-    <div className="w-full flex flex-col space-y-5 animate-fadeIn select-none px-3.5 pt-1 pb-8">
+    <div className="w-full flex flex-col space-y-5 animate-fadeIn px-3.5 pt-1 pb-8">
       
       {/* ========================================================= */}
-      {/* 1. NIAGARA-STYLE FEATURED DESTINATION HERO CARD           */}
+      {/* 1. FEATURED DESTINATION HERO CARD                         */}
       {/* ========================================================= */}
       <div className="relative w-full h-[290px] rounded-[28px] overflow-hidden shadow-xl border border-white/60 dark:border-white/10 group bg-slate-900 shrink-0">
         <img
@@ -212,28 +212,28 @@ export default function MobileRoadmapView({
           }}
         />
 
-        {/* Top Floating Pill Row (Matching "Perfect for you" and "What to do >" with Specular Chrome Rim) */}
+        {/* Top Floating Pill Row (Single-line safe down to 320px) */}
         <div className="absolute top-3.5 inset-x-3.5 flex items-center justify-between gap-2 z-10">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-white/30 dark:bg-white/15 text-white backdrop-blur-xl border border-white/60 dark:border-white/25 shadow-[inset_0_1px_1px_rgba(255,255,255,0.8),0_2px_8px_rgba(0,0,0,0.12)]">
-            <Sparkles className="w-3.5 h-3.5 text-slate-100" />
-            <span>Perfect for you</span>
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white/30 dark:bg-white/15 text-white backdrop-blur-xl border border-white/60 dark:border-white/25 shadow-[inset_0_1px_1px_rgba(255,255,255,0.8),0_2px_8px_rgba(0,0,0,0.12)]">
+            <Sparkles className="w-3.5 h-3.5 text-slate-100 shrink-0" aria-hidden="true" />
+            <span>For you</span>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 shrink-0">
             {onOpenPlanSwitcher && (
               <button
                 type="button"
                 onClick={onOpenPlanSwitcher}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/45 dark:bg-white/20 text-white backdrop-blur-xl border border-white/70 dark:border-white/30 shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),0_2px_8px_rgba(0,0,0,0.12)] active:scale-95 transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white/45 dark:bg-white/20 text-white backdrop-blur-xl border border-white/70 dark:border-white/30 shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),0_2px_8px_rgba(0,0,0,0.12)] active:scale-96 transition-[transform,background-color] cursor-pointer"
               >
-                <span>What to do</span>
-                <ArrowRight className="w-3 h-3 text-white" />
+                <span>Itinerary</span>
+                <ArrowRight className="w-3 h-3 text-white shrink-0" aria-hidden="true" />
               </button>
             )}
           </div>
         </div>
 
-        {/* Bottom Hero Destination Meta (Matching typography and layout from mockup) */}
+        {/* Bottom Hero Destination Meta */}
         <div className="absolute bottom-4 inset-x-4 z-10 space-y-1">
           <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight drop-shadow-md font-serif-display">
             {destination.split(',')?.[0]?.trim() || tripTitle}
@@ -241,12 +241,12 @@ export default function MobileRoadmapView({
           <p className="text-xs text-slate-200 line-clamp-2 leading-relaxed drop-shadow-xs font-normal">
             {itinerary?.summary || `${daysCount} Days bespoke itinerary with flight, stay, and curated landmark routing.`}
           </p>
-          <div className="flex items-center gap-2.5 pt-1 text-[11px] font-bold text-white/90">
-            <span>📅 {daysCount} Days</span>
-            <span>•</span>
-            <span>✈️ {selectedFlight?.airline || 'Flights'}</span>
-            <span>•</span>
-            <span>🏨 {selectedHotel?.name ? selectedHotel.name.split(' ')?.[0] : 'Hotel'}</span>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 pt-1 text-[11px] font-bold text-white/90">
+            <span className="whitespace-nowrap">📅 {daysCount} Days</span>
+            <span aria-hidden="true">•</span>
+            <span className="truncate max-w-[140px]">✈️ {selectedFlight?.airline || 'Flights'}</span>
+            <span aria-hidden="true">•</span>
+            <span className="truncate max-w-[100px]">🏨 {selectedHotel?.name ? selectedHotel.name.split(' ')?.[0] : 'Hotel'}</span>
           </div>
         </div>
       </div>

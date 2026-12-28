@@ -408,7 +408,7 @@ export default function BentoRouteMapCard({
             aria-label="Travel mode"
             value={travelMode}
             onChange={(e) => setTravelMode(e.target.value)}
-            className="px-2.5 py-1 rounded-full bg-white/90 dark:bg-slate-900/86 border border-white/95 dark:border-white/15 backdrop-blur-md text-[10.5px] font-bold text-slate-700 dark:text-slate-100 shadow-sm focus:outline-none cursor-pointer"
+            className="px-2.5 py-1 rounded-full bg-white/90 dark:bg-slate-900/86 border border-white/95 dark:border-white/15 backdrop-blur-md text-[10.5px] font-bold text-slate-700 dark:text-slate-100 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 cursor-pointer"
           >
             {TRAVEL_MODES.map((m) => (
               <option key={m.id} value={m.id}>
@@ -498,12 +498,20 @@ export default function BentoRouteMapCard({
 
       {/* Bottom Floating Active-Leg Route Pop-up */}
       <div
+        role="button"
+        tabIndex={0}
         onClick={onOpenBudget}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onOpenBudget?.();
+          }
+        }}
         className="absolute left-1/2 -translate-x-1/2 bottom-12 z-20 w-[238px] sm:w-[258px] rounded-2xl p-2.5
           bg-white/92 dark:bg-slate-900/88 backdrop-blur-xl
           border border-white/95 dark:border-white/15
           shadow-[0_14px_30px_-8px_rgba(15,23,42,0.22)] cursor-pointer
-          hover:-translate-y-0.5 transition-all pointer-events-auto"
+          hover:-translate-y-0.5 transition-transform pointer-events-auto"
       >
         <div className="flex items-center justify-between gap-2 mb-0.5">
           <span className="text-[9px] font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400 tabular-nums">

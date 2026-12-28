@@ -367,7 +367,7 @@ export default function MobilePlanSwitcherModal({
         </div>
 
         {/* Clean "Cubed" Scrollable Trip Cards (Vibrant, Full Color, Never Grayed Out) */}
-        <div className="flex-1 overflow-y-auto no-scrollbar py-1">
+        <div className="flex-1 overflow-y-auto overscroll-contain no-scrollbar py-1">
           {isLoadingSaved && (
             <div className="py-8 flex items-center justify-center gap-2 text-xs text-slate-400">
               <Loader2 className="w-4 h-4 animate-spin" />

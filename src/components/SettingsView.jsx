@@ -162,10 +162,10 @@ export default function SettingsView({
         onClearTrip={handleClearTripAction}
         onSwitchTab={onSwitchTab}
       />
-      <div className="hidden md:block w-full max-w-[1180px] mx-auto px-6 sm:px-8 py-8 sm:py-12 space-y-8 select-none text-slate-800 dark:text-slate-100 animate-fadeIn transition-colors duration-300">
+      <div className="hidden md:block w-full max-w-[1180px] mx-auto px-6 sm:px-8 py-8 sm:py-12 space-y-8 text-slate-800 dark:text-slate-100 transition-colors duration-300">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-2 border-b border-slate-200/80 dark:border-white/10">
+      <div className="wp-enter wp-stagger-1 flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-2 border-b border-slate-200/80 dark:border-white/10">
         <div>
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-1.5">
             <Sliders className="w-3.5 h-3.5" />
@@ -192,7 +192,7 @@ export default function SettingsView({
       </div>
 
       {/* CARD 1: Appearance & Layout (Design 1 vs Design 2 + Dark Mode) */}
-      <section className="p-6 sm:p-8 rounded-[28px] bg-white/80 dark:bg-slate-900/75 backdrop-blur-xl border border-slate-200/80 dark:border-white/10 shadow-[0_4px_24px_rgba(15,23,42,0.04)] dark:shadow-[0_16px_40px_-12px_rgba(0,0,0,0.5)] space-y-6 transition-colors duration-300">
+      <section className="wp-enter wp-stagger-2 p-6 sm:p-8 rounded-[28px] bg-white/80 dark:bg-slate-900/75 backdrop-blur-xl border border-slate-200/80 dark:border-white/10 shadow-[0_4px_24px_rgba(15,23,42,0.04)] dark:shadow-[0_16px_40px_-12px_rgba(0,0,0,0.5)] space-y-6 transition-colors duration-300">
         
         {/* Master Toggles: Bento Grid & Dark Mode Side-by-Side */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -229,7 +229,7 @@ export default function SettingsView({
                 role="switch"
                 aria-checked={roadmapLayout === 'bento'}
                 onClick={handleToggleLayout}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 ${
                   roadmapLayout === 'bento' ? 'bg-blue-600' : 'bg-slate-300 dark:bg-slate-700'
                 }`}
               >
@@ -274,7 +274,7 @@ export default function SettingsView({
                 role="switch"
                 aria-checked={theme === 'dark'}
                 onClick={handleToggleTheme}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 ${
                   theme === 'dark' ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-700'
                 }`}
               >
@@ -507,7 +507,7 @@ export default function SettingsView({
               role="switch"
               aria-checked={animationsEnabled}
               onClick={handleToggleAnimations}
-              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 ${
                 animationsEnabled ? 'bg-blue-600' : 'bg-slate-300 dark:bg-slate-700'
               }`}
             >
@@ -533,7 +533,7 @@ export default function SettingsView({
               role="switch"
               aria-checked={modalEffectsEnabled}
               onClick={handleToggleModalEffects}
-              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 ${
                 modalEffectsEnabled ? 'bg-blue-600' : 'bg-slate-300 dark:bg-slate-700'
               }`}
             >

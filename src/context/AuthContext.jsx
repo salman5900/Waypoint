@@ -108,7 +108,7 @@ export function AuthProvider({ children }) {
     const res = await loginUser({ identifier, password });
     setUser(res.user);
     closeAuthModal();
-    message.success(`Welcome back, @${res.user.username}!`);
+    message.success(`Welcome back, ${res.user.username}!`);
     return res.user;
   };
 
@@ -116,7 +116,7 @@ export function AuthProvider({ children }) {
     const res = await registerUser({ username, email, password });
     setUser(res.user);
     closeAuthModal();
-    message.success(`Account created! Welcome to Waypoint, @${res.user.username}`);
+    message.success(`Account created! Welcome to Waypoint, ${res.user.username}`);
     return res.user;
   };
 

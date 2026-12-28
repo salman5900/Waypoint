@@ -90,7 +90,7 @@ export default function BentoTicketDeckCard({
         border border-white/85 dark:border-white/15
         shadow-[0_10px_28px_-10px_rgba(15,23,42,0.10),inset_0_1px_0_rgba(255,255,255,0.92)]
         dark:shadow-[0_14px_32px_-10px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.10)]
-        transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_36px_-10px_rgba(37,99,235,0.15)]"
+        transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_36px_-10px_rgba(37,99,235,0.15)]"
     >
       {/* Header */}
       <div className="relative z-10 flex items-center justify-between gap-2">

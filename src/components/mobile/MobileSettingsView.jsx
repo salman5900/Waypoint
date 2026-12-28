@@ -27,7 +27,7 @@ export default function MobileSettingsView({
   };
 
   return (
-    <div className="md:hidden w-full max-w-[420px] mx-auto px-4 pt-2 pb-40 space-y-5 select-none">
+    <div className="md:hidden wp-enter wp-stagger-1 w-full max-w-[420px] mx-auto px-4 pt-2 pb-40 space-y-5">
       <h1 className="text-[22px] font-extrabold text-slate-900 dark:text-white tracking-tight m-0">
         Profile &amp; Settings
       </h1>

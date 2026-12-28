@@ -308,7 +308,7 @@ export default function TripPlannerView({
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.35fr] gap-10 lg:gap-14 items-center w-full max-w-[1280px]">
           
           {/* LEFT COLUMN: Editorial Headline & Minimal Live Telemetry Strip */}
-          <div className="space-y-6">
+          <div className="space-y-6 wp-enter wp-stagger-1">
             <div>
               <h2 className="text-3xl sm:text-5xl lg:text-[3.25rem] font-black text-slate-900 dark:text-slate-50 tracking-[-0.035em] leading-[1.08]">
                 Where are we heading next?
@@ -403,7 +403,7 @@ export default function TripPlannerView({
           </div>
 
           {/* RIGHT COLUMN: Compact Borderless Studio Form */}
-          <div className="w-full">
+          <div className="w-full wp-enter wp-stagger-2">
             <Form
               form={form}
               layout="vertical"
@@ -425,12 +425,16 @@ export default function TripPlannerView({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {/* Origin */}
                 <div className="relative" ref={originWrapperRef}>
-                  <label className="text-[11px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider block mb-1.5">
+                  <label
+                    htmlFor="planner-origin-input"
+                    className="text-[11px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider block mb-1.5"
+                  >
                     Departing From (Origin)
                   </label>
-                  <div className="relative flex items-center h-11 px-3.5 rounded-2xl bg-white/75 dark:bg-white/[0.08] backdrop-blur-xl border border-white/80 dark:border-white/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.9),0_2px_8px_rgba(15,23,42,0.04)] focus-within:ring-2 focus-within:ring-blue-500/30 focus-within:border-blue-500/50 transition-all">
-                    <SendOutlined className="text-slate-600 dark:text-slate-300 mr-2 rotate-[-45deg] shrink-0 text-xs" />
+                  <div className="relative flex items-center h-11 px-3.5 rounded-2xl bg-white/75 dark:bg-white/[0.08] backdrop-blur-xl border border-white/80 dark:border-white/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.9),0_2px_8px_rgba(15,23,42,0.04)] focus-within:ring-2 focus-within:ring-blue-500/30 focus-within:border-blue-500/50 transition-shadow">
+                    <SendOutlined className="text-slate-600 dark:text-slate-300 mr-2 rotate-[-45deg] shrink-0 text-xs" aria-hidden="true" />
                     <input
+                      id="planner-origin-input"
                       type="text"
                       value={liveParams.origin || ''}
                       onChange={(e) => {
@@ -441,38 +445,40 @@ export default function TripPlannerView({
                       }}
                       onFocus={() => setShowOriginPopover(true)}
                       placeholder="e.g. Kochi (COK)"
-                      className="w-full bg-transparent border-none outline-none text-xs sm:text-sm font-semibold text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-white/40"
+                      className="w-full bg-transparent border-none outline-none text-base sm:text-sm font-semibold text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-white/50"
                     />
                     {liveParams.origin && (
                       <button
                         type="button"
+                        aria-label="Clear origin"
                         onClick={() => {
                           setLiveParams(prev => ({ ...prev, origin: '' }));
                           form.setFieldsValue({ origin: '' });
                         }}
-                        className="p-1 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-white transition-colors"
+                        className="p-1 rounded-full text-slate-500 hover:text-slate-700 dark:hover:text-white transition-colors"
                       >
-                        <X className="w-3.5 h-3.5" />
+                        <X className="w-3.5 h-3.5 pointer-events-none" aria-hidden="true" />
                       </button>
                     )}
                   </div>
 
                   {/* Lightweight Floating Frosted Glass Popover */}
                   {showOriginPopover && (
-                    <div className="absolute left-0 top-full mt-1.5 w-full max-h-48 overflow-y-auto rounded-2xl p-1.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-white/90 dark:border-white/15 shadow-[0_12px_32px_rgba(15,23,42,0.14)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.6)] z-50 animate-fadeIn space-y-0.5 no-scrollbar">
+                    <div className="absolute left-0 top-full mt-1.5 w-full max-h-48 overflow-y-auto overscroll-contain rounded-2xl p-1.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-white/90 dark:border-white/15 shadow-[0_12px_32px_rgba(15,23,42,0.14)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.6)] z-50 animate-fadeIn space-y-0.5 no-scrollbar">
                       {ORIGINS.filter(o => !liveParams.origin || o.value.toLowerCase().includes(liveParams.origin.toLowerCase())).slice(0, 4).map((opt) => (
-                        <div
+                        <button
+                          type="button"
                           key={opt.value}
                           onClick={() => {
                             setLiveParams(prev => ({ ...prev, origin: opt.value }));
                             form.setFieldsValue({ origin: opt.value });
                             setShowOriginPopover(false);
                           }}
-                          className="w-full px-3 py-2 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-blue-950/60 hover:text-blue-600 dark:hover:text-blue-400 flex items-center justify-between transition-colors cursor-pointer"
+                          className="w-full px-3 py-2 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-blue-950/60 hover:text-blue-600 dark:hover:text-blue-400 flex items-center justify-between transition-colors cursor-pointer text-left"
                         >
                           <span>{opt.value}</span>
-                          <span className="text-[10px] text-slate-400 font-mono">Select ↗</span>
-                        </div>
+                          <span className="text-[10px] text-slate-500 font-mono">Select ↗</span>
+                        </button>
                       ))}
                     </div>
                   )}
@@ -480,12 +486,16 @@ export default function TripPlannerView({
 
                 {/* Destination */}
                 <div className="relative" ref={destWrapperRef}>
-                  <label className="text-[11px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider block mb-1.5">
+                  <label
+                    htmlFor="planner-destination-input"
+                    className="text-[11px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider block mb-1.5"
+                  >
                     Destination
                   </label>
-                  <div className="relative flex items-center h-11 px-3.5 rounded-2xl bg-white/75 dark:bg-white/[0.08] backdrop-blur-xl border border-white/80 dark:border-white/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.9),0_2px_8px_rgba(15,23,42,0.04)] focus-within:ring-2 focus-within:ring-blue-500/30 focus-within:border-blue-500/50 transition-all">
-                    <EnvironmentOutlined className="text-slate-600 dark:text-slate-300 mr-2 shrink-0 text-xs" />
+                  <div className="relative flex items-center h-11 px-3.5 rounded-2xl bg-white/75 dark:bg-white/[0.08] backdrop-blur-xl border border-white/80 dark:border-white/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.9),0_2px_8px_rgba(15,23,42,0.04)] focus-within:ring-2 focus-within:ring-blue-500/30 focus-within:border-blue-500/50 transition-shadow">
+                    <EnvironmentOutlined className="text-slate-600 dark:text-slate-300 mr-2 shrink-0 text-xs" aria-hidden="true" />
                     <input
+                      id="planner-destination-input"
                       type="text"
                       value={liveParams.destination || ''}
                       onChange={(e) => {
@@ -496,38 +506,40 @@ export default function TripPlannerView({
                       }}
                       onFocus={() => setShowDestPopover(true)}
                       placeholder="e.g. Tokyo, Japan"
-                      className="w-full bg-transparent border-none outline-none text-xs sm:text-sm font-semibold text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-white/40"
+                      className="w-full bg-transparent border-none outline-none text-base sm:text-sm font-semibold text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-white/50"
                     />
                     {liveParams.destination && (
                       <button
                         type="button"
+                        aria-label="Clear destination"
                         onClick={() => {
                           setLiveParams(prev => ({ ...prev, destination: '' }));
                           form.setFieldsValue({ destination: '' });
                         }}
-                        className="p-1 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-white transition-colors"
+                        className="p-1 rounded-full text-slate-500 hover:text-slate-700 dark:hover:text-white transition-colors"
                       >
-                        <X className="w-3.5 h-3.5" />
+                        <X className="w-3.5 h-3.5 pointer-events-none" aria-hidden="true" />
                       </button>
                     )}
                   </div>
 
                   {/* Lightweight Floating Frosted Glass Popover */}
                   {showDestPopover && (
-                    <div className="absolute left-0 top-full mt-1.5 w-full max-h-48 overflow-y-auto rounded-2xl p-1.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-white/90 dark:border-white/15 shadow-[0_12px_32px_rgba(15,23,42,0.14)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.6)] z-50 animate-fadeIn space-y-0.5 no-scrollbar">
+                    <div className="absolute left-0 top-full mt-1.5 w-full max-h-48 overflow-y-auto overscroll-contain rounded-2xl p-1.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-white/90 dark:border-white/15 shadow-[0_12px_32px_rgba(15,23,42,0.14)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.6)] z-50 animate-fadeIn space-y-0.5 no-scrollbar">
                       {DESTINATIONS.filter(d => !liveParams.destination || d.value.toLowerCase().includes(liveParams.destination.toLowerCase())).slice(0, 4).map((opt) => (
-                        <div
+                        <button
+                          type="button"
                           key={opt.value}
                           onClick={() => {
                             setLiveParams(prev => ({ ...prev, destination: opt.value }));
                             form.setFieldsValue({ destination: opt.value });
                             setShowDestPopover(false);
                           }}
-                          className="w-full px-3 py-2 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-blue-950/60 hover:text-blue-600 dark:hover:text-blue-400 flex items-center justify-between transition-colors cursor-pointer"
+                          className="w-full px-3 py-2 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-blue-950/60 hover:text-blue-600 dark:hover:text-blue-400 flex items-center justify-between transition-colors cursor-pointer text-left"
                         >
                           <span>{opt.value}</span>
-                          <span className="text-[10px] text-slate-400 font-mono">Select ↗</span>
-                        </div>
+                          <span className="text-[10px] text-slate-500 font-mono">Select ↗</span>
+                        </button>
                       ))}
                     </div>
                   )}

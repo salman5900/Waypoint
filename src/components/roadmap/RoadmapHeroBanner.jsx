@@ -134,7 +134,7 @@ export default function RoadmapHeroBanner({ itinerary, onPlanTrip, onOpenEmailMo
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter your email address..."
                   autoFocus
-                  className="flex-1 px-2 py-1.5 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none bg-transparent"
+                  className="flex-1 px-2 py-1.5 text-base sm:text-xs text-slate-800 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-lg bg-transparent"
                 />
                 <button
                   type="submit"

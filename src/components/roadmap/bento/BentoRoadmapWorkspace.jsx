@@ -19,6 +19,8 @@ import {
   Layers,
   Star,
   Pencil,
+  Pause,
+  Play,
 } from 'lucide-react';
 import { message } from 'antd';
 import BentoDetailModal from './BentoDetailModal';
@@ -62,6 +64,7 @@ export default function BentoRoadmapWorkspace({
   const [activeModal, setActiveModal] = useState(null); // 'budget' | 'dining' | 'tickets' | 'checklist' | 'schedule' | null
   const [activeActivityIndex, setActiveActivityIndex] = useState(0);
   const [heroSlideIndex, setHeroSlideIndex] = useState(0);
+  const [isHeroPaused, setIsHeroPaused] = useState(false);
   const [flippedModalCards, setFlippedModalCards] = useState({});
   const [isPlaceCardFlipped, setIsPlaceCardFlipped] = useState(false);
 
@@ -81,12 +84,16 @@ export default function BentoRoadmapWorkspace({
   }, [itinerary?.tripTitle, itinerary?.destination]);
 
   useEffect(() => {
-    if (heroSlides.length <= 1) return undefined;
+    if (heroSlides.length <= 1 || isHeroPaused) return undefined;
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return undefined;
     const timer = setInterval(() => {
       setHeroSlideIndex((prev) => (prev + 1) % heroSlides.length);
     }, 4500);
     return () => clearInterval(timer);
-  }, [heroSlides.length]);
+  }, [heroSlides.length, isHeroPaused]);
 
   const activeHeroSlide = heroSlides[heroSlideIndex % Math.max(1, heroSlides.length)] || {
     url: resolveDestinationFallbackPhoto(itinerary?.destination || itinerary?.tripTitle),
@@ -277,7 +284,7 @@ export default function BentoRoadmapWorkspace({
   };
 
   return (
-    <div className="w-full max-w-[1400px] mx-auto lg:h-full min-h-0 flex flex-col select-none">
+    <div className="w-full max-w-[1400px] mx-auto lg:h-full min-h-0 flex flex-col">
       {/* ========================================================= */}
       {/* SINGLE-VIEWPORT CHROMIC GLASS BENTO SHELL (NO SCROLL)     */}
       {/* Pairs directly with Waypoint's existing header navbar     */}
@@ -297,7 +304,7 @@ export default function BentoRoadmapWorkspace({
             {/* CARD 1: Active Trip Hero Portrait Slideshow (Origin → Destination) */}
             <div
               onClick={() => heroSlides.length > 1 && setHeroSlideIndex((prev) => (prev + 1) % heroSlides.length)}
-              className={`relative h-full min-h-[220px] lg:min-h-0 rounded-[24px] overflow-hidden group
+              className={`wp-enter wp-stagger-1 relative h-full min-h-[220px] lg:min-h-0 rounded-[24px] overflow-hidden group
                 border border-white/85 dark:border-white/15 bg-slate-950
                 shadow-[0_12px_28px_-10px_rgba(15,23,42,0.18),inset_0_1px_1px_rgba(255,255,255,0.7)]
                 ${heroSlides.length > 1 ? 'cursor-pointer' : ''}`}
@@ -373,7 +380,7 @@ export default function BentoRoadmapWorkspace({
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@example.com"
                     autoFocus
-                    className="flex-1 min-w-0 px-2.5 py-1 text-[11px] text-slate-800 dark:text-slate-100 placeholder-slate-400 bg-transparent outline-none"
+                    className="flex-1 min-w-0 px-2.5 py-1 text-base sm:text-[11px] text-slate-800 dark:text-slate-100 placeholder-slate-500 bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-full"
                   />
                   <button
                     type="submit"
@@ -402,25 +409,39 @@ export default function BentoRoadmapWorkspace({
                     {daysCount} Days · {formatCurrency(totalCalculated)} Est.
                   </p>
                   {heroSlides.length > 1 && (
-                    <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-                      {heroSlides.map((slide, idx) => {
-                        const isActive = idx === heroSlideIndex % heroSlides.length;
-                        return (
-                          <button
-                            key={idx}
-                            type="button"
-                            onClick={() => setHeroSlideIndex(idx)}
-                            aria-label={`View ${slide.type} photo ${idx + 1}`}
-                            className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                              isActive
-                                ? slide.type === 'origin'
-                                  ? 'w-4 bg-sky-300'
-                                  : 'w-4 bg-amber-300'
-                                : 'w-1.5 bg-white/45 hover:bg-white/75'
-                            }`}
-                          />
-                        );
-                      })}
+                    <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        type="button"
+                        onClick={() => setIsHeroPaused((p) => !p)}
+                        aria-label={isHeroPaused ? 'Play slideshow' : 'Pause slideshow'}
+                        className="w-5 h-5 rounded-full bg-white/22 hover:bg-white/35 border border-white/35 text-white flex items-center justify-center cursor-pointer transition-colors"
+                      >
+                        {isHeroPaused ? (
+                          <Play className="w-2.5 h-2.5 fill-current ml-0.5 pointer-events-none" aria-hidden="true" />
+                        ) : (
+                          <Pause className="w-2.5 h-2.5 fill-current pointer-events-none" aria-hidden="true" />
+                        )}
+                      </button>
+                      <div className="flex items-center gap-1">
+                        {heroSlides.map((slide, idx) => {
+                          const isActive = idx === heroSlideIndex % heroSlides.length;
+                          return (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() => setHeroSlideIndex(idx)}
+                              aria-label={`View ${slide.type} photo ${idx + 1}`}
+                              className={`h-1.5 rounded-full transition-[width,background-color] cursor-pointer ${
+                                isActive
+                                  ? slide.type === 'origin'
+                                    ? 'w-4 bg-sky-300'
+                                    : 'w-4 bg-amber-300'
+                                  : 'w-1.5 bg-white/45 hover:bg-white/75'
+                              }`}
+                            />
+                          );
+                        })}
+                      </div>
                     </div>
                   )}
                 </div>
@@ -429,7 +450,7 @@ export default function BentoRoadmapWorkspace({
 
             {/* CARD 2: Itinerary Timeline (Airy Horizontal Swimlanes) */}
             <div
-              className="relative h-full min-h-[220px] lg:min-h-0 rounded-[24px] p-4 sm:p-[18px] flex flex-col justify-between overflow-hidden
+              className="wp-enter wp-stagger-2 relative h-full min-h-[220px] lg:min-h-0 rounded-[24px] p-4 sm:p-[18px] flex flex-col justify-between overflow-hidden
                 bg-white/64 dark:bg-slate-900/56 backdrop-blur-2xl
                 border border-white/85 dark:border-white/15
                 shadow-[0_10px_28px_-10px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.92)]
@@ -537,7 +558,7 @@ export default function BentoRoadmapWorkspace({
             </div>
 
             {/* CARD 3: Redesigned Apple-Wallet Ticket Deck */}
-            <div className="md:col-span-2 lg:col-span-1 h-full min-h-0">
+            <div className="wp-enter wp-stagger-3 md:col-span-2 lg:col-span-1 h-full min-h-0">
               <BentoTicketDeckCard
                 itinerary={itinerary}
                 selectedFlight={selectedFlight}
@@ -557,7 +578,7 @@ export default function BentoRoadmapWorkspace({
             {/* CARD 4: Day X Schedule — Signature 3D Perspective Deck */}
             <div
               onClick={() => setActiveModal('schedule')}
-              className="relative h-full min-h-[240px] lg:min-h-0 rounded-[24px] p-3.5 sm:p-4 flex flex-col justify-between overflow-hidden group cursor-pointer
+              className="wp-enter wp-stagger-4 relative h-full min-h-[240px] lg:min-h-0 rounded-[24px] p-3.5 sm:p-4 flex flex-col justify-between overflow-hidden group cursor-pointer
                 bg-white/62 dark:bg-slate-900/55 backdrop-blur-2xl
                 border border-white/85 dark:border-white/15
                 shadow-[0_10px_28px_-10px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.92)]
@@ -647,10 +668,11 @@ export default function BentoRoadmapWorkspace({
                               window.open(currentActivity.mapOrBookingUrl, '_blank', 'noopener,noreferrer');
                             }
                           }}
-                          className="w-7 h-7 rounded-full bg-white/25 hover:bg-white/45 text-white backdrop-blur-md flex items-center justify-center cursor-pointer border border-white/40 shrink-0 transition-all active:scale-95"
+                          aria-label={dayActivities.length > 1 ? 'Cycle to next stop' : 'Open map link'}
+                          className="w-7 h-7 rounded-full bg-white/25 hover:bg-white/45 text-white backdrop-blur-md flex items-center justify-center cursor-pointer border border-white/40 shrink-0 transition-[background-color,transform] active:scale-96"
                           title={dayActivities.length > 1 ? 'Cycle to next stop' : 'Open map link'}
                         >
-                          <ExternalLink className="w-3.5 h-3.5" />
+                          <ExternalLink className="w-3.5 h-3.5 pointer-events-none" aria-hidden="true" />
                         </button>
                       </div>
 
@@ -790,7 +812,8 @@ export default function BentoRoadmapWorkspace({
             </div>
 
             {/* CARD 5: Interactive Leaflet Route Map & Live Per-Day Distance */}
-            <BentoRouteMapCard
+            <div className="wp-enter wp-stagger-5 h-full min-h-0">
+              <BentoRouteMapCard
               destination={destinationLabel}
               selectedDay={selectedDay}
               dayActivities={dayActivities}
@@ -819,6 +842,7 @@ export default function BentoRoadmapWorkspace({
               onOpenChecklist={() => setActiveModal('checklist')}
               onOpenDining={() => setActiveModal('dining')}
             />
+            </div>
           </div>
         </div>
       </div>
@@ -1136,26 +1160,28 @@ export default function BentoRoadmapWorkspace({
 
           <div className="space-y-2.5">
             {checklist.map((item) => (
-              <div
+              <button
+                type="button"
                 key={item.id}
                 onClick={() => onToggleChecklistItem?.(item.id)}
-                className={`p-4 rounded-2xl border flex items-center gap-3 cursor-pointer transition-all ${
+                aria-pressed={item.checked}
+                className={`w-full text-left p-4 rounded-2xl border flex items-center gap-3 cursor-pointer transition-[background-color,border-color] ${
                   item.checked
                     ? 'bg-blue-50/50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-900/50 text-slate-500 dark:text-slate-400 line-through'
                     : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-white/10 text-slate-900 dark:text-white hover:border-slate-300 dark:hover:border-slate-600 shadow-2xs'
                 }`}
               >
                 <div
-                  className={`w-5 h-5 rounded-lg flex items-center justify-center border transition-all ${
+                  className={`w-5 h-5 rounded-lg flex items-center justify-center border shrink-0 transition-[background-color,border-color] ${
                     item.checked
                       ? 'bg-blue-600 border-blue-600 text-white'
                       : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700'
                   }`}
                 >
-                  {item.checked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                  {item.checked && <Check className="w-3.5 h-3.5 stroke-[3]" aria-hidden="true" />}
                 </div>
                 <span className="text-sm font-semibold flex-1">{item.text}</span>
-              </div>
+              </button>
             ))}
           </div>
         </div>

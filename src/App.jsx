@@ -241,10 +241,18 @@ export default function App() {
         */}
         <div 
           ref={scrollContainerRef}
-          className={`h-screen w-screen max-h-screen text-slate-800 dark:text-white font-sans antialiased selection:bg-blue-600 selection:text-white flex flex-col relative transition-colors duration-300 overflow-y-auto no-scrollbar ${
+          className={`h-screen w-screen max-h-screen scroll-pt-20 text-slate-800 dark:text-white font-sans antialiased selection:bg-blue-600 selection:text-white flex flex-col relative transition-colors duration-300 overflow-y-auto no-scrollbar ${
             isScrollable ? 'md:overflow-y-auto md:no-scrollbar' : 'md:overflow-hidden md:justify-between'
           }`}
         >
+          {/* Skip link for keyboard navigation */}
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[200] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-blue-600 focus:text-white focus:text-xs focus:font-bold focus:shadow-lg"
+          >
+            Skip to main content
+          </a>
+
           {/* Exact off-white to pure-white canvas with soft sky-blue and cobalt radial glows */}
           <BackgroundGradients />
 
@@ -267,7 +275,10 @@ export default function App() {
           </div>
 
           {/* Main Content Area */}
-          <main className={`relative z-10 w-full ${
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className={`relative z-10 w-full focus:outline-none ${
             isScrollable 
               ? 'flex-1 pb-36 md:pb-0' 
               : 'flex-1 flex flex-col items-center justify-start pb-36 md:pb-6 px-4 sm:px-6 pt-1 md:pt-0 md:overflow-hidden'

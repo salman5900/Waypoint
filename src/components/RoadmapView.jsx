@@ -314,45 +314,53 @@ export default function RoadmapView({
               /* =================================================== */
               /* DESIGN 1: CLASSIC EDITORIAL SCROLL VIEW             */
               /* =================================================== */
-              <div className="w-full space-y-8 animate-fadeIn max-w-[1280px] mx-auto">
+              <div className="w-full space-y-8 max-w-[1280px] mx-auto">
                 {/* Section 1: Full-Bleed Destination Photography Editorial Hero Banner */}
-                <RoadmapHeroBanner 
-                  itinerary={itinerary} 
-                  onPlanTrip={onPlanTrip} 
-                  onOpenEmailModal={() => setIsEmailModalOpen(true)}
-                  tripId={tripId}
-                />
+                <div className="wp-enter wp-stagger-1">
+                  <RoadmapHeroBanner 
+                    itinerary={itinerary} 
+                    onPlanTrip={onPlanTrip} 
+                    onOpenEmailModal={() => setIsEmailModalOpen(true)}
+                    tripId={tripId}
+                  />
+                </div>
 
                 {/* Section 2: Interactive Live Budget Simulator */}
-                <BudgetAllocationCard 
-                  budgetBreakdown={itinerary.budgetBreakdown}
-                  selectedFlight={selectedFlight}
-                  selectedHotel={selectedHotel}
-                  daysCount={daysCount}
-                />
+                <div className="wp-enter wp-stagger-2">
+                  <BudgetAllocationCard 
+                    budgetBreakdown={itinerary.budgetBreakdown}
+                    selectedFlight={selectedFlight}
+                    selectedHotel={selectedHotel}
+                    daysCount={daysCount}
+                  />
+                </div>
 
                 {/* Section 3: Tactile 3D Flip Boarding Passes & Stay Cards */}
-                <ManualBookingGrid 
-                  flightOptions={itinerary.flightOptions}
-                  hotelRecommendations={itinerary.hotelRecommendations}
-                  selectedFlightIndex={selectedFlightIndex}
-                  onSelectFlight={setSelectedFlightIndex}
-                  selectedHotelIndex={selectedHotelIndex}
-                  onSelectHotel={setSelectedHotelIndex}
-                  currency={currency}
-                  daysCount={daysCount}
-                />
+                <div className="wp-enter wp-stagger-3">
+                  <ManualBookingGrid 
+                    flightOptions={itinerary.flightOptions}
+                    hotelRecommendations={itinerary.hotelRecommendations}
+                    selectedFlightIndex={selectedFlightIndex}
+                    onSelectFlight={setSelectedFlightIndex}
+                    selectedHotelIndex={selectedHotelIndex}
+                    onSelectHotel={setSelectedHotelIndex}
+                    currency={currency}
+                    daysCount={daysCount}
+                  />
+                </div>
 
                 {/* Section 4: Asymmetric Split-View Itinerary (65% Timeline / 35% Dining & Checklist) */}
-                <DailyItineraryTimeline 
-                  days={itinerary.days}
-                  destination={destination}
-                  currency={currency}
-                  selectedFlight={selectedFlight}
-                  selectedHotel={selectedHotel}
-                  checklist={checklist}
-                  onToggleChecklistItem={handleToggleChecklist}
-                />
+                <div className="wp-enter wp-stagger-4">
+                  <DailyItineraryTimeline 
+                    days={itinerary.days}
+                    destination={destination}
+                    currency={currency}
+                    selectedFlight={selectedFlight}
+                    selectedHotel={selectedHotel}
+                    checklist={checklist}
+                    onToggleChecklistItem={handleToggleChecklist}
+                  />
+                </div>
 
                 {/* Footer Actions & Discreet Testing Trigger */}
                 <div className="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-slate-200/60 dark:border-white/10 text-xs text-slate-400 dark:text-slate-500 max-w-[1280px] mx-auto">

@@ -439,7 +439,7 @@ export default function DailyItineraryTimeline({
                   }`}>
                     {item.checked && <Check className="w-3 h-3 stroke-[3]" />}
                   </div>
-                  <span className="flex-1 select-none">{item.text}</span>
+                  <span className="flex-1">{item.text}</span>
                 </div>
               ))}
             </div>
