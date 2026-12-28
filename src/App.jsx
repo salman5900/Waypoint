@@ -256,9 +256,9 @@ export default function App() {
           {/* Exact off-white to pure-white canvas with soft sky-blue and cobalt radial glows */}
           <BackgroundGradients />
 
-          {/* Sticky/Floating Top Header: Completely Transparent (No full-width blurred bar) */}
+          {/* Sticky/Floating Top Header: Completely Transparent & non-blocking */}
           <div 
-            className={`w-full z-40 ${isScrollable ? 'sticky top-0' : 'sticky top-0 md:shrink-0 md:static'}`}
+            className={`w-full z-40 pointer-events-none ${isScrollable ? 'sticky top-0' : 'sticky top-0 md:shrink-0 md:static'}`}
             style={{
               background: 'transparent',
               backdropFilter: 'none',

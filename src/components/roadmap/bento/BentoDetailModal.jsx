@@ -1,4 +1,5 @@
-import React, { useEffect, useId, useRef } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 
@@ -18,6 +19,27 @@ export default function BentoDetailModal({
   const closeBtnRef = useRef(null);
   const prevFocusRef = useRef(null);
 
+  // Keep modal mounted briefly during exit animation so closing glides smoothly out
+  const [shouldRender, setShouldRender] = useState(isOpen);
+  const [isClosing, setIsClosing] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      setShouldRender(true);
+      setIsClosing(false);
+      return undefined;
+    }
+    if (shouldRender) {
+      setIsClosing(true);
+      const timer = setTimeout(() => {
+        setShouldRender(false);
+        setIsClosing(false);
+      }, 200);
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, [isOpen, shouldRender]);
+
   useEffect(() => {
     if (!isOpen) return undefined;
 
@@ -25,10 +47,9 @@ export default function BentoDetailModal({
     if (registerModalOpen) registerModalOpen();
     document.body.classList.add('waypoint-modal-open');
 
-    // Move keyboard focus into the dialog on open
     const focusTimer = setTimeout(() => {
       closeBtnRef.current?.focus();
-    }, 10);
+    }, 20);
 
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
@@ -60,18 +81,19 @@ export default function BentoDetailModal({
       window.removeEventListener('keydown', handleKeyDown);
       if (registerModalClose) registerModalClose();
       document.body.classList.remove('waypoint-modal-open');
-      // Restore focus to the trigger that opened the modal
       if (prevFocusRef.current && typeof prevFocusRef.current.focus === 'function') {
         prevFocusRef.current.focus();
       }
     };
   }, [isOpen, onClose, registerModalOpen, registerModalClose]);
 
-  if (!isOpen) return null;
+  if (!shouldRender) return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-900/40 dark:bg-black/60 backdrop-blur-md transition-opacity animate-fadeIn"
+      className={`fixed inset-0 z-[120] flex items-center justify-center p-4 sm:p-6 bg-slate-900/45 dark:bg-black/65 backdrop-blur-md ${
+        isClosing ? 'wp-backdrop-out pointer-events-none' : 'wp-backdrop-in'
+      }`}
       onClick={onClose}
     >
       <div
@@ -79,11 +101,13 @@ export default function BentoDetailModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="w-full max-w-4xl max-h-[88vh] bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl rounded-[32px] border border-white/90 dark:border-white/10 shadow-2xl overflow-hidden flex flex-col animate-modal-scale-in text-slate-800 dark:text-slate-100"
+        className={`w-full max-w-4xl max-h-[88vh] bg-white/96 dark:bg-slate-900/96 backdrop-blur-2xl rounded-[32px] border border-white/90 dark:border-white/10 shadow-2xl overflow-hidden flex flex-col text-slate-800 dark:text-slate-100 ${
+          isClosing ? 'wp-modal-out' : 'wp-modal-in'
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="relative z-10 px-6 sm:px-8 py-5 border-b border-slate-100 dark:border-white/10 flex items-center justify-between gap-4 bg-white/70 dark:bg-slate-900/70">
+        <div className="relative z-10 px-6 sm:px-8 py-5 border-b border-slate-100 dark:border-white/10 flex items-center justify-between gap-4 bg-white/75 dark:bg-slate-900/75">
           <div className="space-y-1 min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               <h3
@@ -113,10 +137,10 @@ export default function BentoDetailModal({
               e.stopPropagation();
               onClose();
             }}
-            className="relative z-20 w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0 active:scale-96 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
+            className="relative z-20 w-10 h-10 before:absolute before:-inset-2 before:content-[''] rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-[background-color,color,transform] duration-150 cursor-pointer shrink-0 active:scale-96 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
             title="Close (Esc)"
           >
-            <X className="w-4 h-4 pointer-events-none" aria-hidden="true" />
+            <X className="w-[18px] h-[18px] pointer-events-none" aria-hidden="true" />
           </button>
         </div>
 
@@ -125,6 +149,7 @@ export default function BentoDetailModal({
           {children}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
